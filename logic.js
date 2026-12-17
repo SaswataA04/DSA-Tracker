@@ -83,6 +83,7 @@ const problems=[];
 })();
 const DONE_KEY = 'dsa-clone-done';
 const REVIEW_KEY = 'dsa-clone-daily-review';
+const ACTIVITY_KEY = 'dsa-tracker-activity-v1';
 const $ = id => document.getElementById(id);
 
 function readJSON(key, fallback) {
@@ -97,6 +98,9 @@ function readJSON(key, fallback) {
 
 let completed = new Set(readJSON(DONE_KEY, []));
 let dailyReviewHistory = readJSON(REVIEW_KEY, {});
+let activityHistory = readJSON(ACTIVITY_KEY, {});
+if (!activityHistory || typeof activityHistory !== 'object' || Array.isArray(activityHistory)) activityHistory = {};
+let activityMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
 if (!dailyReviewHistory || typeof dailyReviewHistory !== 'object' || Array.isArray(dailyReviewHistory)) {
   dailyReviewHistory = {};
 }
@@ -119,6 +123,64 @@ function prettyDate(date = new Date()) {
   return new Intl.DateTimeFormat(undefined, {
     weekday: 'short', month: 'short', day: 'numeric', year: 'numeric'
   }).format(date);
+}
+
+function storeActivityHistory() { localStorage.setItem(ACTIVITY_KEY, JSON.stringify(activityHistory)); }
+function activityIdsFor(dateKey) { const ids = activityHistory[dateKey]; return Array.isArray(ids) ? ids : []; }
+function recordProblemActivity(id, isCompleted) {
+  const key = localDateKey();
+  const ids = new Set(activityIdsFor(key));
+  if (isCompleted) ids.add(id); else ids.delete(id);
+  if (ids.size) activityHistory[key] = [...ids]; else delete activityHistory[key];
+  storeActivityHistory();
+}
+function dateFromKey(key) { const [y,m,d] = key.split('-').map(Number); return new Date(y,m-1,d); }
+function dayDifference(a,b) {
+  return Math.round((Date.UTC(b.getFullYear(),b.getMonth(),b.getDate())-Date.UTC(a.getFullYear(),a.getMonth(),a.getDate()))/86400000);
+}
+function getActivityStreaks() {
+  const days = Object.keys(activityHistory).filter(k=>activityIdsFor(k).length).sort().map(dateFromKey);
+  if (!days.length) return {current:0,longest:0};
+  let longest=1,run=1;
+  for(let i=1;i<days.length;i++){run=dayDifference(days[i-1],days[i])===1?run+1:1;longest=Math.max(longest,run);}
+  const today=new Date();today.setHours(0,0,0,0);
+  let current=0;
+  if(dayDifference(days[days.length-1],today)<=1){
+    current=1;
+    for(let i=days.length-1;i>0;i--){if(dayDifference(days[i-1],days[i])!==1)break;current++;}
+  }
+  return {current,longest};
+}
+function renderActivityHeatmap() {
+  const end=new Date();end.setHours(0,0,0,0);
+  const start=new Date(end);start.setDate(start.getDate()-364);start.setDate(start.getDate()-start.getDay());
+  $('activityMonthLabel').textContent=new Intl.DateTimeFormat(undefined,{month:'long',year:'numeric'}).format(activityMonth);
+  $('activityNext').disabled=activityMonth.getFullYear()===end.getFullYear()&&activityMonth.getMonth()===end.getMonth();
+  const prefix=`${activityMonth.getFullYear()}-${String(activityMonth.getMonth()+1).padStart(2,'0')}-`;
+  const monthEntries=Object.entries(activityHistory).filter(([k])=>k.startsWith(prefix));
+  $('monthSolved').textContent=monthEntries.reduce((s,[k])=>s+activityIdsFor(k).length,0).toLocaleString();
+  $('monthActiveDays').textContent=monthEntries.filter(([k])=>activityIdsFor(k).length).length;
+  const streaks=getActivityStreaks();
+  $('currentStreak').textContent=`${streaks.current} ${streaks.current===1?'day':'days'}`;
+  $('longestStreak').textContent=`${streaks.longest} ${streaks.longest===1?'day':'days'}`;
+  const weeks=Math.ceil((dayDifference(start,end)+1)/7),monthLabels=[],cells=[];
+  let prevMonth=-1,total=0;
+  for(let w=0;w<weeks;w++){
+    const ws=new Date(start);ws.setDate(start.getDate()+w*7);
+    if(ws.getMonth()!==prevMonth){monthLabels.push({week:w,label:new Intl.DateTimeFormat(undefined,{month:'short'}).format(ws)});prevMonth=ws.getMonth();}
+    for(let d=0;d<7;d++){
+      const date=new Date(ws);date.setDate(ws.getDate()+d);
+      const key=localDateKey(date),count=activityIdsFor(key).length;
+      if(date<=end)total+=count;
+      const level=count===0?0:count===1?1:count<=3?2:count<=5?3:4;
+      const future=date>end;
+      cells.push(`<button type="button" class="heat-cell heat-level-${level}" data-date="${key}" title="${count} problem${count===1?'':'s'} on ${prettyDate(date)}" aria-label="${count} problem${count===1?'':'s'} on ${prettyDate(date)}" ${future?'disabled aria-hidden="true"':''}></button>`);
+    }
+  }
+  const labels=monthLabels.map(x=>`<span style="grid-column:${x.week+2}">${x.label}</span>`).join('');
+  $('activityHeatmap').innerHTML=`<div class="heat-months" style="grid-template-columns:repeat(${weeks},12px)"><span></span>${labels}</div><div class="heat-grid-wrap"><div class="heat-weekdays"><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span><span>Sun</span></div><div class="heat-grid" style="grid-template-columns:repeat(${weeks},12px)">${cells.join('')}</div></div>`;
+  $('activityTotal').textContent=`${total.toLocaleString()} problems completed in the last year`;
+  $('heatmapRange').textContent=`Last 365 days · ${prettyDate(start)} – ${prettyDate(end)}`;
 }
 
 function storeDailyReviewHistory() {
@@ -308,6 +370,7 @@ function selectPattern(index) {
 
 function toggleProblem(id) {
   completed.has(id) ? completed.delete(id) : completed.add(id);
+  recordProblemActivity(id, completed.has(id));
   save();
   renderPatterns();
   renderProblems();
@@ -345,11 +408,14 @@ $('resetBtn').onclick = () => {
   if (confirm('Reset all locally saved progress, including daily review history?')) {
     completed.clear();
     dailyReviewHistory = {};
+    activityHistory = {};
     localStorage.removeItem(REVIEW_KEY);
+    localStorage.removeItem(ACTIVITY_KEY);
     save();
     renderPatterns();
     renderProblems();
     renderDailyReview();
+    renderActivityHeatmap();
   }
 };
 document.addEventListener('keydown', event => {
@@ -365,7 +431,10 @@ document.addEventListener('keydown', event => {
   }
 });
 
+$('activityPrev').addEventListener('click',()=>{activityMonth=new Date(activityMonth.getFullYear(),activityMonth.getMonth()-1,1);renderActivityHeatmap();});
+$('activityNext').addEventListener('click',()=>{const now=new Date();if(activityMonth.getFullYear()<now.getFullYear()||activityMonth.getMonth()<now.getMonth()){activityMonth=new Date(activityMonth.getFullYear(),activityMonth.getMonth()+1,1);renderActivityHeatmap();}});
 renderStats();
 renderPatterns();
 renderProblems();
 renderDailyReview();
+renderActivityHeatmap();
