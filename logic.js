@@ -84,6 +84,7 @@ const problems=[];
 const DONE_KEY = 'dsa-clone-done';
 const REVIEW_KEY = 'dsa-clone-daily-review';
 const ACTIVITY_KEY = 'dsa-tracker-activity-v1';
+const WEEKLY_GOAL_KEY = 'dsa-tracker-weekly-goal-v1';
 const $ = id => document.getElementById(id);
 
 function readJSON(key, fallback) {
@@ -111,6 +112,7 @@ function save() {
   localStorage.setItem(DONE_KEY, JSON.stringify([...completed]));
   renderStats();
   renderAnalytics();
+  renderWeeklyGoal();
 }
 
 function localDateKey(date = new Date()) {
@@ -244,6 +246,50 @@ function ensureTodayReview() {
   dailyReviewHistory[todayKey] = { ids, reviewed: [], createdAt: new Date().toISOString() };
   storeDailyReviewHistory();
   return dailyReviewHistory[todayKey];
+}
+
+
+function getWeeklyGoal() {
+  const value = Number(localStorage.getItem(WEEKLY_GOAL_KEY));
+  return Number.isInteger(value) && value >= 1 && value <= 200 ? value : 10;
+}
+
+function getWeekStart(date = new Date()) {
+  const start = new Date(date);
+  start.setHours(0, 0, 0, 0);
+  start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
+  return start;
+}
+
+function renderWeeklyGoal() {
+  const goal = getWeeklyGoal();
+  const today = new Date();
+  const start = getWeekStart(today);
+  const end = new Date(start);
+  end.setDate(start.getDate() + 6);
+  const todayKey = localDateKey(today);
+  const endOfWeek = localDateKey(end);
+  const weekCount = Object.keys(activityHistory)
+    .filter(key => key >= localDateKey(start) && key <= todayKey)
+    .reduce((sum, key) => sum + activityIdsFor(key).length, 0);
+  const remaining = Math.max(0, goal - weekCount);
+  const percent = Math.min(100, Math.round(weekCount / goal * 100));
+  const daysLeft = Math.max(1, 7 - Math.floor((today - start) / 86400000));
+  const dailyPace = remaining === 0 ? 0 : Math.ceil(remaining / daysLeft);
+
+  $('weeklyGoalInput').value = goal;
+  $('goalWeekLabel').textContent = `${new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' }).format(start)} – ${new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' }).format(end)}`;
+  $('goalProgressLabel').textContent = `${weekCount} of ${goal} problems completed`;
+  $('goalPercent').textContent = `${percent}%`;
+  $('goalProgressBar').style.width = `${percent}%`;
+  $('goalCompleted').textContent = weekCount.toLocaleString();
+  $('goalRemaining').textContent = remaining.toLocaleString();
+  $('goalDailyPace').textContent = remaining === 0 ? '✓' : dailyPace.toLocaleString();
+  $('goalFeedback').textContent = remaining === 0
+    ? 'Weekly goal reached. Brilliant consistency—keep the rhythm going.'
+    : weekCount === 0
+      ? 'Your week is a blank page. Start with one problem today.'
+      : `${remaining} more to go. Aim for about ${dailyPace} a day to reach your target.`;
 }
 
 function renderStats() {
@@ -524,6 +570,18 @@ document.addEventListener('keydown', event => {
 });
 
 $('activityPrev').addEventListener('click',()=>{activityMonth=new Date(activityMonth.getFullYear(),activityMonth.getMonth()-1,1);renderActivityHeatmap();});
+$('goalForm').addEventListener('submit', event => {
+  event.preventDefault();
+  const value = Number($('weeklyGoalInput').value);
+  if (!Number.isInteger(value) || value < 1 || value > 200) {
+    $('goalFeedback').textContent = 'Enter a whole number between 1 and 200.';
+    return;
+  }
+  localStorage.setItem(WEEKLY_GOAL_KEY, String(value));
+  renderWeeklyGoal();
+  $('goalFeedback').textContent = 'Your weekly goal has been saved.';
+});
+
 $('activityNext').addEventListener('click',()=>{const now=new Date();if(activityMonth.getFullYear()<now.getFullYear()||activityMonth.getMonth()<now.getMonth()){activityMonth=new Date(activityMonth.getFullYear(),activityMonth.getMonth()+1,1);renderActivityHeatmap();}});
 renderStats();
 renderPatterns();
@@ -531,3 +589,4 @@ renderProblems();
 renderDailyReview();
 renderActivityHeatmap();
 renderAnalytics();
+renderWeeklyGoal();

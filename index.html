@@ -100,6 +100,31 @@
   <p class="analytics-note">Activity trends begin when activity tracking is enabled on this device. Older completion checkmarks are included in totals, but cannot be assigned historical dates.</p>
 </section>
 
+
+<section class="goal-section" aria-labelledby="goalHeading">
+  <div class="goal-header">
+    <div><div class="eyebrow">SMALL STEPS, REAL MOMENTUM</div><h2 id="goalHeading">Weekly study goal</h2><p>Set a realistic target and keep your practice intentional.</p></div>
+    <span class="pill goal-week-label" id="goalWeekLabel">This week</span>
+  </div>
+  <div class="goal-card">
+    <div class="goal-main">
+      <div class="goal-progress-copy"><span id="goalProgressLabel">0 of 10 problems completed</span><strong id="goalPercent">0%</strong></div>
+      <div class="goal-progress-track"><span id="goalProgressBar"></span></div>
+      <div class="goal-stats">
+        <div><strong id="goalCompleted">0</strong><span>Completed this week</span></div>
+        <div><strong id="goalRemaining">10</strong><span>To reach your goal</span></div>
+        <div><strong id="goalDailyPace">2</strong><span>Per day to stay on pace</span></div>
+      </div>
+    </div>
+    <form class="goal-settings" id="goalForm">
+      <label for="weeklyGoalInput">Weekly target</label>
+      <div class="goal-input-row"><input id="weeklyGoalInput" type="number" min="1" max="200" step="1" value="10" inputmode="numeric"><button class="btn primary" type="submit">Save goal</button></div>
+      <small>Choose between 1 and 200 problems per week. Saved on this device.</small>
+      <p id="goalFeedback" class="goal-feedback" aria-live="polite">A steady pace beats a perfect week.</p>
+    </form>
+  </div>
+</section>
+
 <div class="section-title">
   <div><h2>Explore patterns</h2><p>Build intuition by grouping problems by the technique they use.</p></div>
   <span class="pill" id="patternCount">41 patterns</span>
