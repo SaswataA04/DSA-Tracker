@@ -130,6 +130,11 @@
   <div class="revision-card"><div class="revision-toolbar"><div><strong id="revisionDueCount">Nothing due right now</strong><small id="revisionNextHint">Add a completed problem from the list below to start your queue.</small></div><span class="revision-method">1 · 3 · 7 · 14 · 30 day intervals</span></div><div id="revisionList" class="revision-list" aria-live="polite"></div></div>
 </section>
 
+<section class="journal-section" aria-labelledby="journalHeading">
+  <div class="journal-header"><div><div class="eyebrow">CAPTURE YOUR THINKING</div><h2 id="journalHeading">Problem journal</h2><p>Save your approach, time and space complexity, and the mistakes you want to remember.</p></div><span class="pill" id="journalCount">0 notes saved</span></div>
+  <div class="journal-summary" id="journalSummary">Open any problem's Notes button to record what you learned. Your notes stay on this device.</div>
+</section>
+
 <div class="section-title">
   <div><h2>Explore patterns</h2><p>Build intuition by grouping problems by the technique they use.</p></div>
   <span class="pill" id="patternCount">41 patterns</span>
@@ -151,7 +156,7 @@
   </div>
   <div class="table-scroll">
     <table class="problem-table">
-      <thead><tr><th style="width:44px">Done</th><th>Problem</th><th>Difficulty</th><th>Pattern</th><th>Practice</th><th>Revision</th></tr></thead>
+      <thead><tr><th style="width:44px">Done</th><th>Problem</th><th>Difficulty</th><th>Pattern</th><th>Practice</th><th>Revision</th><th>Notes</th></tr></thead>
       <tbody id="problemBody"></tbody>
     </table>
   </div>
@@ -159,6 +164,15 @@
 
 <div class="footer"><span>DSA SHEET · Personal practice dashboard</span><span>Catalogue and app run offline; progress is saved in this browser. LeetCode links need internet.</span></div>
 </div>
+
+<dialog class="notes-dialog" id="problemNotesDialog" aria-labelledby="notesDialogTitle">
+  <form id="problemNotesForm">
+    <div class="notes-dialog-head"><div><div class="eyebrow">YOUR LEARNING LOG</div><h2 id="notesDialogTitle">Problem notes</h2><p id="notesProblemMeta"></p></div><button class="notes-close" type="button" onclick="closeProblemNotes()" aria-label="Close notes">×</button></div>
+    <label for="notesApproach">Approach / intuition</label><textarea id="notesApproach" rows="4" placeholder="How did you recognize the pattern? What was your approach?"></textarea>
+    <div class="notes-two-col"><div><label for="notesComplexity">Time & space complexity</label><textarea id="notesComplexity" rows="2" placeholder="e.g. O(n) time, O(1) space"></textarea></div><div><label for="notesMistakes">Mistakes / key learnings</label><textarea id="notesMistakes" rows="2" placeholder="What did you miss? What will you remember?"></textarea></div></div>
+    <div class="notes-dialog-foot"><span id="notesSavedHint">Saved locally on this device.</span><div><button class="btn" type="button" onclick="deleteProblemNotes()">Clear note</button><button class="btn primary" type="submit">Save notes</button></div></div>
+  </form>
+</dialog>
 
 <div class="toast" id="toast">Progress updated</div>
 
