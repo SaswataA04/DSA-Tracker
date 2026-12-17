@@ -240,3 +240,40 @@ button{cursor:pointer}
 .revision-added{color:var(--accent)}
 .revision-add{padding:5px 8px;white-space:nowrap}
 @media(max-width:700px){.revision-header{align-items:flex-start;flex-direction:column}.revision-card{padding:13px}.revision-toolbar{align-items:flex-start;flex-direction:column}.revision-item{align-items:flex-start;flex-direction:column}.revision-actions{justify-content:flex-start}}
+
+
+/* Per-problem learning journal */
+.journal-section{margin:28px 0 32px}
+.journal-header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:13px}
+.journal-header h2{font-size:20px;letter-spacing:-.55px;margin:6px 0 3px}
+.journal-header p{font-size:12px;color:var(--muted);margin:0}
+.journal-header .pill{white-space:nowrap}
+.journal-summary{border:1px solid var(--line);border-radius:13px;background:#141923;padding:14px 16px;color:var(--muted);font-size:11px}
+.journal-latest-label{font-size:9px;letter-spacing:1px;font-weight:800;margin-bottom:8px;color:var(--muted)}
+.journal-recent{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 2px;border:0;border-top:1px solid #2a3040;background:transparent;color:var(--text);text-align:left;cursor:pointer}
+.journal-recent strong,.journal-recent small{display:block}
+.journal-recent strong{font-size:12px}
+.journal-recent small{font-size:10px;color:var(--muted);margin-top:3px}
+.journal-recent>span:last-child{font-size:10px;color:var(--accent);white-space:nowrap}
+.journal-edit{border:1px solid var(--line);background:#202632;color:var(--text);border-radius:7px;padding:5px 8px;font-size:10px;white-space:nowrap;cursor:pointer}
+.journal-edit:hover{border-color:var(--accent);color:var(--accent)}
+.notes-dialog{width:min(680px,calc(100% - 28px));max-width:680px;border:1px solid #343b49;border-radius:16px;padding:0;background:#151a24;color:var(--text);box-shadow:0 24px 80px #0009}
+.notes-dialog::backdrop{background:#05070bcc;backdrop-filter:blur(3px)}
+.notes-dialog form{padding:22px}
+.notes-dialog-head{display:flex;justify-content:space-between;gap:16px;margin-bottom:18px}
+.notes-dialog-head h2{font-size:20px;margin:5px 0}
+.notes-dialog-head p{font-size:11px;color:var(--muted);margin:0}
+.notes-close{border:0;background:transparent;color:var(--muted);font-size:25px;cursor:pointer;align-self:flex-start}
+.notes-dialog label{display:block;font-size:11px;font-weight:700;margin:12px 0 6px}
+.notes-dialog textarea{width:100%;resize:vertical;border:1px solid #353d4d;border-radius:9px;background:#10141c;color:var(--text);padding:10px;font:inherit;font-size:12px;line-height:1.5;outline:none}
+.notes-dialog textarea:focus{border-color:var(--accent)}
+.notes-two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.notes-dialog-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px}
+.notes-dialog-foot>span{font-size:10px;color:var(--muted)}
+.notes-dialog-foot>div{display:flex;gap:8px}
+.notes-dialog-foot .btn{font-size:11px;padding:8px 12px}
+@media(max-width:650px){.journal-header{align-items:flex-start;flex-direction:column}.notes-dialog form{padding:16px}.notes-two-col{grid-template-columns:1fr}.notes-dialog-foot{align-items:flex-start;flex-direction:column}.notes-dialog-foot>div{width:100%;justify-content:flex-end}}
+
+/* Make the problem title an obvious external link */
+.problem-title-link{display:inline-block;text-decoration:none;color:var(--text);cursor:pointer}
+.problem-title-link:hover{color:var(--blue);text-decoration:underline}

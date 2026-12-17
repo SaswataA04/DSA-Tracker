@@ -86,6 +86,7 @@ const REVIEW_KEY = 'dsa-clone-daily-review';
 const ACTIVITY_KEY = 'dsa-tracker-activity-v1';
 const WEEKLY_GOAL_KEY = 'dsa-tracker-weekly-goal-v1';
 const REVISION_KEY = 'dsa-tracker-revision-v1';
+const NOTES_KEY = 'dsa-tracker-problem-notes-v1';
 const $ = id => document.getElementById(id);
 
 function readJSON(key, fallback) {
@@ -109,6 +110,9 @@ if (!dailyReviewHistory || typeof dailyReviewHistory !== 'object' || Array.isArr
 let selectedPattern = '';
 let activeTab = 'all';
 let revisionSchedule = readJSON(REVISION_KEY, {});
+let problemNotes = readJSON(NOTES_KEY, {});
+if (!problemNotes || typeof problemNotes !== 'object' || Array.isArray(problemNotes)) problemNotes = {};
+let activeNotesProblemId = null;
 if (!revisionSchedule || typeof revisionSchedule !== 'object' || Array.isArray(revisionSchedule)) revisionSchedule = {};
 
 function save() {
@@ -117,6 +121,7 @@ function save() {
   renderAnalytics();
   renderWeeklyGoal();
   renderRevisionQueue();
+  renderProblemJournal();
 }
 
 function localDateKey(date = new Date()) {
@@ -356,6 +361,53 @@ function renderRevisionQueue() {
     </article>`).join('') + (due.length > visible.length ? `<p class="revision-more">Showing 8 of ${due.length} due problems. Review these to reveal the next set.</p>` : '') : '<div class="revision-empty">Your queue is clear. Add a completed problem below to build your revision habit.</div>';
 }
 
+function saveProblemNotes() {
+  localStorage.setItem(NOTES_KEY, JSON.stringify(problemNotes));
+}
+
+function renderProblemJournal() {
+  const entries = Object.entries(problemNotes).filter(([id, note]) =>
+    problems.some(problem => problem.id === id) && note && [note.approach, note.complexity, note.mistakes].some(value => String(value || '').trim())
+  );
+  $('journalCount').textContent = `${entries.length} note${entries.length === 1 ? '' : 's'} saved`;
+  if (!entries.length) {
+    $('journalSummary').textContent = 'Open any problem’s Notes button to record what you learned. Your notes stay on this device.';
+    return;
+  }
+  const latest = entries.map(([id, note]) => ({ problem: problems.find(problem => problem.id === id), note }))
+    .sort((a, b) => String(b.note.updatedAt || '').localeCompare(String(a.note.updatedAt || '')))
+    .slice(0, 3);
+  $('journalSummary').innerHTML = `<div class="journal-latest-label">RECENTLY UPDATED</div>${latest.map(({problem,note}) => `<button class="journal-recent" type="button" onclick="openProblemNotes('${problem.id}')"><span><strong>${problem.name}</strong><small>${problem.pattern} · ${new Date(note.updatedAt).toLocaleDateString()}</small></span><span>Open ↗</span></button>`).join('')}`;
+}
+
+function openProblemNotes(id) {
+  const problem = problems.find(item => item.id === id);
+  if (!problem) return;
+  activeNotesProblemId = id;
+  const note = problemNotes[id] || {};
+  $('notesDialogTitle').textContent = problem.name;
+  $('notesProblemMeta').textContent = `${problem.difficulty} · ${problem.pattern}`;
+  $('notesApproach').value = note.approach || '';
+  $('notesComplexity').value = note.complexity || '';
+  $('notesMistakes').value = note.mistakes || '';
+  $('notesSavedHint').textContent = note.updatedAt ? `Last saved ${new Date(note.updatedAt).toLocaleString()}` : 'Saved locally on this device.';
+  $('problemNotesDialog').showModal();
+}
+
+function closeProblemNotes() {
+  $('problemNotesDialog').close();
+  activeNotesProblemId = null;
+}
+
+function deleteProblemNotes() {
+  if (!activeNotesProblemId) return;
+  delete problemNotes[activeNotesProblemId];
+  saveProblemNotes();
+  renderProblemJournal();
+  renderProblems();
+  closeProblemNotes();
+}
+
 function renderStats() {
   $('solvedStat').innerHTML = `${completed.size} <span style="font-size:14px;color:#788194;font-weight:500">/ ${problems.length}</span>`;
   $('overallBar').style.width = Math.min(100, completed.size / Math.max(1, problems.length) * 100) + '%';
@@ -556,12 +608,13 @@ function renderProblems() {
   $('problemBody').innerHTML = list.map(problem => `
     <tr>
       <td><input class="check" type="checkbox" ${completed.has(problem.id) ? 'checked' : ''} aria-label="Mark ${problem.name} complete" onchange="toggleProblem('${problem.id}')"></td>
-      <td><span class="pname" style="${completed.has(problem.id) ? 'text-decoration:line-through;color:#778091' : ''}">${problem.name}</span><span class="sub">LeetCode problem</span></td>
+      <td><a class="pname problem-title-link" href="${problem.url}" target="_blank" rel="noreferrer" style="${completed.has(problem.id) ? 'text-decoration:line-through;color:#778091' : ''}">${problem.name} ↗</a><span class="sub">Open problem on LeetCode · use Notes to save your approach</span></td>
       <td><span class="difficulty ${problem.difficulty.toLowerCase()}">${problem.difficulty}</span></td>
       <td>${problem.pattern}</td>
       <td><a class="ext" href="${problem.url}" target="_blank" rel="noreferrer">Solve ↗</a></td>
-      <td>${completed.has(problem.id) ? (revisionSchedule[problem.id] ? '<span class="revision-added">In queue</span>' : `<button class="revision-add" type="button" onclick="addToRevision(\'${problem.id}\')">+ Add</button>`) : '<span class="revision-muted">Complete first</span>'}</td>
-    </tr>`).join('') || '<tr><td colspan="6" class="empty">No problems found.</td></tr>';
+      <td>${completed.has(problem.id) ? (revisionSchedule[problem.id] ? '<span class="revision-added">In queue</span>' : `<button class="revision-add" type="button" onclick="addToRevision('${problem.id}')">+ Add</button>`) : '<span class="revision-muted">Complete first</span>'}</td>
+      <td><button class="journal-edit" type="button" onclick="openProblemNotes('${problem.id}')">${problemNotes[problem.id] ? 'Edit note' : '+ Notes'}</button></td>
+    </tr>`).join('') || '<tr><td colspan="7" class="empty">No problems found.</td></tr>';
 }
 
 function selectPattern(index) {
@@ -583,6 +636,28 @@ function toggleProblem(id) {
   setTimeout(() => $('toast').classList.remove('show'), 1300);
 }
 
+$('problemNotesForm').addEventListener('submit', event => {
+  event.preventDefault();
+  if (!activeNotesProblemId) return;
+  const note = {
+    approach: $('notesApproach').value.trim(),
+    complexity: $('notesComplexity').value.trim(),
+    mistakes: $('notesMistakes').value.trim(),
+    updatedAt: new Date().toISOString()
+  };
+  if (![note.approach, note.complexity, note.mistakes].some(Boolean)) delete problemNotes[activeNotesProblemId];
+  else problemNotes[activeNotesProblemId] = note;
+  saveProblemNotes();
+  renderProblemJournal();
+  renderProblems();
+  closeProblemNotes();
+  $('toast').textContent = 'Problem notes saved';
+  $('toast').classList.add('show');
+  setTimeout(() => $('toast').classList.remove('show'), 1300);
+});
+$('problemNotesDialog').addEventListener('click', event => {
+  if (event.target === $('problemNotesDialog')) closeProblemNotes();
+});
 $('searchInput').addEventListener('input', () => { renderPatterns(); renderProblems(); });
 $('levelFilter').addEventListener('change', renderPatterns);
 $('progressFilter').addEventListener('change', renderPatterns);
@@ -616,6 +691,8 @@ $('resetBtn').onclick = () => {
     localStorage.removeItem(ACTIVITY_KEY);
     revisionSchedule = {};
     localStorage.removeItem(REVISION_KEY);
+    problemNotes = {};
+    localStorage.removeItem(NOTES_KEY);
     save();
     renderPatterns();
     renderProblems();
@@ -659,3 +736,4 @@ renderActivityHeatmap();
 renderAnalytics();
 renderWeeklyGoal();
 renderRevisionQueue();
+renderProblemJournal();
