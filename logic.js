@@ -91,6 +91,7 @@ const FOCUS_SESSIONS_KEY = 'dsa-tracker-focus-sessions-v1';
 const PRACTICE_HISTORY_KEY = 'dsa-tracker-practice-history-v1';
 const SAVED_PROBLEMS_KEY = 'dsa-tracker-saved-problems-v1';
 const MASTERY_KEY = 'dsa-tracker-mastery-v1';
+const DAILY_CHALLENGES_KEY = 'dsa-tracker-daily-challenges-v1';
 const $ = id => document.getElementById(id);
 
 function readJSON(key, fallback) {
@@ -117,6 +118,8 @@ let revisionSchedule = readJSON(REVISION_KEY, {});
 let problemNotes = readJSON(NOTES_KEY, {});
 if (!problemNotes || typeof problemNotes !== 'object' || Array.isArray(problemNotes)) problemNotes = {};
 let activeNotesProblemId = null;
+let dailyChallenges = readJSON(DAILY_CHALLENGES_KEY, {});
+if (!dailyChallenges || typeof dailyChallenges !== 'object' || Array.isArray(dailyChallenges)) dailyChallenges = {};
 let masteryRatings = readJSON(MASTERY_KEY, {});
 if (!masteryRatings || typeof masteryRatings !== 'object' || Array.isArray(masteryRatings)) masteryRatings = {};
 let savedProblems = readJSON(SAVED_PROBLEMS_KEY, []);
@@ -700,7 +703,8 @@ const BACKUP_KEYS = {
   focusSessions: FOCUS_SESSIONS_KEY,
   practiceHistory: PRACTICE_HISTORY_KEY,
   savedProblems: SAVED_PROBLEMS_KEY,
-  masteryRatings: MASTERY_KEY
+  masteryRatings: MASTERY_KEY,
+  dailyChallenges: DAILY_CHALLENGES_KEY
 };
 
 function createProgressBackup() {
@@ -730,6 +734,7 @@ function validateProgressBackup(backup) {
   if (data.practiceHistory !== undefined && (!Array.isArray(data.practiceHistory) || !data.practiceHistory.every(isKnownId))) throw new Error('The backup contains invalid practice history.');
   if (data.savedProblems !== undefined && (!Array.isArray(data.savedProblems) || !data.savedProblems.every(isKnownId))) throw new Error('The backup contains an invalid saved-problems list.');
   if (data.masteryRatings !== undefined && (!data.masteryRatings || typeof data.masteryRatings !== 'object' || Array.isArray(data.masteryRatings) || Object.entries(data.masteryRatings).some(([id, rating]) => !isKnownId(id) || !['Learning', 'Comfortable', 'Mastered'].includes(rating)))) throw new Error('The backup contains invalid mastery ratings.');
+  if (data.dailyChallenges !== undefined && (!data.dailyChallenges || typeof data.dailyChallenges !== 'object' || Array.isArray(data.dailyChallenges) || Object.entries(data.dailyChallenges).some(([date, id]) => !/^\\d{4}-\\d{2}-\\d{2}$/.test(date) || !isKnownId(id)))) throw new Error('The backup contains invalid daily challenges.');
   for (const name of ['dailyReviewHistory', 'activityHistory', 'revisionSchedule', 'problemNotes']) {
     if (!data[name] || typeof data[name] !== 'object' || Array.isArray(data[name])) throw new Error(`The backup contains invalid ${name} data.`);
   }
@@ -791,7 +796,7 @@ function restoreSelectedBackup() {
       if (name === 'weeklyGoal') {
         if (data[name] === null || data[name] === undefined) localStorage.removeItem(key);
         else localStorage.setItem(key, String(data[name]));
-      } else localStorage.setItem(key, JSON.stringify(data[name] === undefined && (name === 'practiceHistory' || name === 'savedProblems') ? [] : data[name] === undefined && name === 'masteryRatings' ? {} : data[name]));
+      } else localStorage.setItem(key, JSON.stringify(data[name] === undefined && (name === 'practiceHistory' || name === 'savedProblems') ? [] : data[name] === undefined && (name === 'masteryRatings' || name === 'dailyChallenges') ? {} : data[name]));
     }
     $('backupFeedback').textContent = 'Backup restored. Reloading your tracker…';
     pendingProgressBackup = null;
@@ -1046,6 +1051,39 @@ function setProblemMastery(id, level) {
   renderMasteryTracker();
 }
 
+function dailyChallengeForToday() {
+  const today = localDateKey();
+  if (dailyChallenges[today] && problems.some(problem => problem.id === dailyChallenges[today])) return problems.find(problem => problem.id === dailyChallenges[today]);
+  const todayDate = new Date();
+  const weekday = todayDate.getDay();
+  const difficultyCycle = ['Easy', 'Easy', 'Medium', 'Medium', 'Hard', 'Medium', 'Easy'];
+  const preferred = difficultyCycle[weekday];
+  let candidates = problems.filter(problem => !completed.has(problem.id) && problem.difficulty === preferred);
+  if (!candidates.length) candidates = problems.filter(problem => !completed.has(problem.id));
+  if (!candidates.length) candidates = problems;
+  let hash = 0;
+  for (const char of today) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  const chosen = candidates[hash % candidates.length];
+  dailyChallenges[today] = chosen.id;
+  localStorage.setItem(DAILY_CHALLENGES_KEY, JSON.stringify(dailyChallenges));
+  return chosen;
+}
+
+function renderDailyChallenge() {
+  const today = localDateKey();
+  const challenge = dailyChallengeForToday();
+  const done = completed.has(challenge.id);
+  $('dailyChallengeDate').textContent = prettyDate();
+  $('dailyChallengeCard').innerHTML = `
+    <div class="daily-challenge-copy"><span class="daily-challenge-kicker">${done ? 'TODAY’S CHALLENGE COMPLETED' : 'YOUR CHALLENGE FOR TODAY'}</span><h3>${challenge.name}</h3><div class="daily-challenge-tags"><span class="difficulty ${challenge.difficulty.toLowerCase()}">${challenge.difficulty}</span><span>${challenge.pattern}</span></div><p>${done ? 'You have completed today’s challenge. Great work — come back tomorrow for a new one.' : 'Give this one a focused attempt. Your daily pick will remain available throughout the day.'}</p></div>
+    <div class="daily-challenge-actions"><a class="btn primary" href="${challenge.url}" target="_blank" rel="noreferrer">Solve on LeetCode ↗</a><button class="btn ${done ? '' : 'primary'}" type="button" onclick="toggleProblem('${challenge.id}')">${done ? '✓ Completed · Undo' : 'Mark as solved'}</button></div>`;
+  const history = Object.entries(dailyChallenges).filter(([date]) => date !== today).sort(([a], [b]) => b.localeCompare(a)).slice(0, 6);
+  $('dailyChallengeHistory').innerHTML = history.length ? history.map(([date, id]) => {
+    const problem = problems.find(item => item.id === id);
+    return problem ? `<div class="daily-history-item"><span><strong>${new Date(date + 'T12:00:00').toLocaleDateString(undefined, {weekday:'short',month:'short',day:'numeric'})}</strong><small>${problem.name} · ${problem.difficulty}</small></span><span class="daily-history-status">${completed.has(id) ? 'Completed' : 'Not completed'}</span></div>` : '';
+  }).join('') : '<div class="daily-history-empty">Your previous daily challenges will appear here.</div>';
+}
+
 function renderMasteryTracker() {
   const counts = Object.fromEntries(MASTERY_LEVELS.map(level => [level, 0]));
   for (const level of Object.values(masteryRatings)) if (counts[level] !== undefined) counts[level]++;
@@ -1101,6 +1139,7 @@ function toggleProblem(id) {
   renderDailyReview();
   renderActivityHeatmap();
   renderSavedProblems();
+  renderDailyChallenge();
   $('toast').textContent = completed.has(id) ? 'Added to your practiced pool' : 'Practice progress updated';
   $('toast').classList.add('show');
   setTimeout(() => $('toast').classList.remove('show'), 1300);
@@ -1172,6 +1211,9 @@ $('resetBtn').onclick = () => {
     localStorage.removeItem(SAVED_PROBLEMS_KEY);
     masteryRatings = {};
     localStorage.removeItem(MASTERY_KEY);
+    dailyChallenges = {};
+    localStorage.removeItem(DAILY_CHALLENGES_KEY);
+    renderDailyChallenge();
     renderMasteryTracker();
     renderSavedProblems();
     renderPracticeMode();
@@ -1217,6 +1259,7 @@ initializeFocusSessions();
 initializePracticeMode();
 $('masteryReviewFilter').addEventListener('change', renderMasteryTracker);
 renderMasteryTracker();
+renderDailyChallenge();
 renderSavedProblems();
 renderStats();
 renderPatterns();
