@@ -88,6 +88,7 @@ const WEEKLY_GOAL_KEY = 'dsa-tracker-weekly-goal-v1';
 const REVISION_KEY = 'dsa-tracker-revision-v1';
 const NOTES_KEY = 'dsa-tracker-problem-notes-v1';
 const FOCUS_SESSIONS_KEY = 'dsa-tracker-focus-sessions-v1';
+const PRACTICE_HISTORY_KEY = 'dsa-tracker-practice-history-v1';
 const $ = id => document.getElementById(id);
 
 function readJSON(key, fallback) {
@@ -114,6 +115,9 @@ let revisionSchedule = readJSON(REVISION_KEY, {});
 let problemNotes = readJSON(NOTES_KEY, {});
 if (!problemNotes || typeof problemNotes !== 'object' || Array.isArray(problemNotes)) problemNotes = {};
 let activeNotesProblemId = null;
+let practiceHistory = readJSON(PRACTICE_HISTORY_KEY, []);
+if (!Array.isArray(practiceHistory)) practiceHistory = [];
+let currentPracticeProblemId = null;
 let focusSessions = readJSON(FOCUS_SESSIONS_KEY, []);
 if (!Array.isArray(focusSessions)) focusSessions = [];
 let focusMode = 'focus';
@@ -372,6 +376,78 @@ function renderRevisionQueue() {
     </article>`).join('') + (due.length > visible.length ? `<p class="revision-more">Showing 8 of ${due.length} due problems. Review these to reveal the next set.</p>` : '') : '<div class="revision-empty">Your queue is clear. Add a completed problem below to build your revision habit.</div>';
 }
 
+function savePracticeHistory() {
+  practiceHistory = practiceHistory.slice(-50);
+  localStorage.setItem(PRACTICE_HISTORY_KEY, JSON.stringify(practiceHistory));
+}
+
+function initializePracticeMode() {
+  $('practicePattern').innerHTML = '<option value="all">Any pattern</option>' +
+    patterns.map(pattern => `<option value="${pattern[0]}">${pattern[0]}</option>`).join('');
+  $('pickProblemBtn').addEventListener('click', pickPracticeProblem);
+  $('practiceDifficulty').addEventListener('change', renderPracticeMode);
+  $('practicePattern').addEventListener('change', renderPracticeMode);
+  $('clearPracticeHistoryBtn').addEventListener('click', () => {
+    practiceHistory = [];
+    savePracticeHistory();
+    renderPracticeMode();
+    $('practiceHistoryHint').textContent = 'Pick history cleared. Previously seen problems can appear again.';
+  });
+  renderPracticeMode();
+}
+
+function renderPracticeMode() {
+  const difficulty = $('practiceDifficulty').value;
+  const pattern = $('practicePattern').value;
+  const pool = problems.filter(problem => !completed.has(problem.id) &&
+    (difficulty === 'all' || problem.difficulty === difficulty) &&
+    (pattern === 'all' || problem.pattern === pattern));
+  $('practicePoolCount').textContent = `${pool.length} available`;
+  $('pickProblemBtn').disabled = pool.length === 0;
+  if (!pool.length) {
+    $('practiceResult').innerHTML = '<div class="practice-placeholder"><strong>No unsolved problems in this selection.</strong><span>Change the filters or mark a problem as incomplete if you want to practise it again.</span></div>';
+    currentPracticeProblemId = null;
+    return;
+  }
+  if (currentPracticeProblemId) {
+    const current = pool.find(problem => problem.id === currentPracticeProblemId);
+    if (current) return;
+  }
+  $('practiceResult').innerHTML = '<div class="practice-placeholder"><strong>Your next problem is waiting.</strong><span>Press “Pick my next problem” to get a fresh challenge from this pool.</span></div>';
+  currentPracticeProblemId = null;
+}
+
+function pickPracticeProblem() {
+  const difficulty = $('practiceDifficulty').value;
+  const pattern = $('practicePattern').value;
+  const pool = problems.filter(problem => !completed.has(problem.id) &&
+    (difficulty === 'all' || problem.difficulty === difficulty) &&
+    (pattern === 'all' || problem.pattern === pattern));
+  $('practicePoolCount').textContent = `${pool.length} available`;
+  if (!pool.length) { renderPracticeMode(); return; }
+  const recent = new Set(practiceHistory);
+  const fresh = pool.filter(problem => !recent.has(problem.id));
+  const candidates = fresh.length ? fresh : pool;
+  const picked = candidates[Math.floor(Math.random() * candidates.length)];
+  currentPracticeProblemId = picked.id;
+  practiceHistory.push(picked.id);
+  savePracticeHistory();
+  $('practiceResult').innerHTML = `<article class="practice-problem">
+    <div class="practice-problem-top"><span class="difficulty ${picked.difficulty.toLowerCase()}">${picked.difficulty}</span><span class="practice-picked-label">${fresh.length ? 'Fresh pick' : 'Pool refreshed'}</span></div>
+    <h3>${picked.name}</h3><p>${picked.pattern}</p>
+    <div class="practice-problem-actions"><a class="btn primary" href="${picked.url}" target="_blank" rel="noreferrer">Solve on LeetCode ↗</a><button class="btn" type="button" onclick="markPracticeSolved('${picked.id}')">Mark as solved ✓</button></div>
+  </article>`;
+  $('practiceHistoryHint').textContent = `${fresh.length} not-recently-picked problem${fresh.length === 1 ? '' : 's'} remain in this selection.`;
+}
+
+function markPracticeSolved(id) {
+  if (!problems.some(problem => problem.id === id) || completed.has(id)) return;
+  toggleProblem(id);
+  currentPracticeProblemId = null;
+  renderPracticeMode();
+  $('practiceHistoryHint').textContent = 'Nice work. Your next pick will come from the remaining unsolved problems.';
+}
+
 function saveProblemNotes() {
   localStorage.setItem(NOTES_KEY, JSON.stringify(problemNotes));
 }
@@ -615,7 +691,8 @@ const BACKUP_KEYS = {
   weeklyGoal: WEEKLY_GOAL_KEY,
   revisionSchedule: REVISION_KEY,
   problemNotes: NOTES_KEY,
-  focusSessions: FOCUS_SESSIONS_KEY
+  focusSessions: FOCUS_SESSIONS_KEY,
+  practiceHistory: PRACTICE_HISTORY_KEY
 };
 
 function createProgressBackup() {
@@ -642,6 +719,7 @@ function validateProgressBackup(backup) {
   const knownIds = new Set(problems.map(problem => problem.id));
   const isKnownId = id => typeof id === 'string' && knownIds.has(id);
   if (!Array.isArray(data.completed) || !data.completed.every(isKnownId)) throw new Error('The backup contains an invalid completed-problems list.');
+  if (data.practiceHistory !== undefined && (!Array.isArray(data.practiceHistory) || !data.practiceHistory.every(isKnownId))) throw new Error('The backup contains invalid practice history.');
   for (const name of ['dailyReviewHistory', 'activityHistory', 'revisionSchedule', 'problemNotes']) {
     if (!data[name] || typeof data[name] !== 'object' || Array.isArray(data[name])) throw new Error(`The backup contains invalid ${name} data.`);
   }
@@ -664,7 +742,7 @@ function validateProgressBackup(backup) {
   return {
     completed: data.completed.length, activityDays: Object.keys(data.activityHistory).length,
     revisionItems: Object.keys(data.revisionSchedule).length, journalNotes: Object.keys(data.problemNotes).length,
-    focusSessions: data.focusSessions.length
+    focusSessions: data.focusSessions.length, practicePicks: (data.practiceHistory || []).length
   };
 }
 
@@ -703,7 +781,7 @@ function restoreSelectedBackup() {
       if (name === 'weeklyGoal') {
         if (data[name] === null || data[name] === undefined) localStorage.removeItem(key);
         else localStorage.setItem(key, String(data[name]));
-      } else localStorage.setItem(key, JSON.stringify(data[name]));
+      } else localStorage.setItem(key, JSON.stringify(data[name] === undefined && name === 'practiceHistory' ? [] : data[name]));
     }
     $('backupFeedback').textContent = 'Backup restored. Reloading your tracker…';
     pendingProgressBackup = null;
@@ -1023,6 +1101,9 @@ $('resetBtn').onclick = () => {
     stopFocusInterval();
     focusSessions = [];
     localStorage.removeItem(FOCUS_SESSIONS_KEY);
+    practiceHistory = [];
+    localStorage.removeItem(PRACTICE_HISTORY_KEY);
+    renderPracticeMode();
     resetFocusTimer();
     renderFocusHistory();
     save();
@@ -1062,6 +1143,7 @@ $('goalForm').addEventListener('submit', event => {
 $('activityNext').addEventListener('click',()=>{const now=new Date();if(activityMonth.getFullYear()<now.getFullYear()||activityMonth.getMonth()<now.getMonth()){activityMonth=new Date(activityMonth.getFullYear(),activityMonth.getMonth()+1,1);renderActivityHeatmap();}});
 initializeProgressBackup();
 initializeFocusSessions();
+initializePracticeMode();
 renderStats();
 renderPatterns();
 renderProblems();
