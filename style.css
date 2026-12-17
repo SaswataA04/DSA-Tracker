@@ -277,3 +277,50 @@ button{cursor:pointer}
 /* Make the problem title an obvious external link */
 .problem-title-link{display:inline-block;text-decoration:none;color:var(--text);cursor:pointer}
 .problem-title-link:hover{color:var(--blue);text-decoration:underline}
+
+
+/* Focus sessions and Pomodoro timer */
+.focus-section{margin:30px 0 34px}
+.focus-header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:14px}
+.focus-header h2{font-size:20px;letter-spacing:-.55px;margin:6px 0 3px}
+.focus-header p{font-size:12px;color:var(--muted);margin:0}
+.focus-header .pill{font-size:10px;white-space:nowrap}
+.focus-card{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(250px,.8fr);gap:22px;padding:18px 20px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,#151923,#10131a)}
+.focus-timer-panel{min-width:0;text-align:center}
+.focus-mode-switch{display:inline-flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:10px;background:#0d1118}
+.focus-mode{border:0;border-radius:7px;padding:8px 13px;background:transparent;color:var(--muted);font-size:11px;font-weight:700;cursor:pointer}
+.focus-mode.active{background:#263226;color:var(--accent)}
+.focus-clock{font-size:clamp(54px,8vw,78px);font-weight:780;letter-spacing:-4px;line-height:1.2;font-variant-numeric:tabular-nums;margin:13px 0}
+.focus-progress-track{height:8px;border-radius:20px;background:#292e3b;overflow:hidden;margin:0 auto 17px;max-width:440px}
+.focus-progress-track span{display:block;height:100%;width:0;border-radius:20px;background:var(--accent);transition:width .2s}
+.focus-timer-actions{display:flex;justify-content:center;gap:7px;flex-wrap:wrap}
+.focus-timer-actions .btn{font-size:11px;padding:9px 13px}
+.focus-timer-actions button:disabled{opacity:.4;cursor:not-allowed}
+.focus-feedback{min-height:30px;margin:12px 0 0;color:var(--muted);font-size:10px}
+.focus-settings{display:flex;flex-direction:column;justify-content:center;gap:12px;padding-left:21px;border-left:1px solid var(--line)}
+.focus-duration-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.focus-duration-grid label,.focus-problem-label{display:flex;flex-direction:column;gap:6px;color:#dce1eb;font-size:10px;font-weight:700}
+.focus-duration-grid input,.focus-settings select{width:100%;min-width:0;border:1px solid var(--line);border-radius:8px;background:#0d1118;color:var(--text);padding:9px 10px;outline:none;font:inherit;font-size:11px}
+.focus-duration-grid input:focus,.focus-settings select:focus{border-color:#586b50}
+.focus-problem-label{display:block}
+.focus-problem-label span{float:right;color:var(--muted);font-weight:500}
+.focus-settings select{margin-top:7px}
+.focus-tips{display:flex;flex-direction:column;gap:4px;padding:11px 12px;border:1px solid #2b3040;border-radius:9px;background:#11151e}
+.focus-tips strong{font-size:10px;color:var(--accent)}
+.focus-tips span{font-size:10px;color:var(--muted);line-height:1.5}
+.focus-history{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:11px}
+.focus-history article{padding:13px 15px;border:1px solid var(--line);border-radius:11px;background:#11151e;min-width:0}
+.focus-history article span,.focus-history article small{display:block;color:var(--muted);font-size:10px}
+.focus-history article strong{display:block;font-size:21px;letter-spacing:-.5px;margin:5px 0 1px}
+.focus-log-card{margin-top:11px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:#10131a}
+.focus-log-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.focus-log-head strong{font-size:12px}
+.focus-log-head span{font-size:10px;color:var(--muted)}
+.focus-session-list{display:grid}
+.focus-session-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 2px;border-top:1px solid #252b38}
+.focus-session-row strong,.focus-session-row small{display:block}
+.focus-session-row strong{font-size:11px}
+.focus-session-row small{font-size:10px;color:var(--muted);margin-top:3px;overflow-wrap:anywhere}
+.focus-session-row>span{font-size:10px;color:var(--accent);white-space:nowrap}
+.focus-empty{padding:14px 4px;color:var(--muted);font-size:10px;text-align:center}
+@media(max-width:700px){.focus-header{align-items:flex-start;flex-direction:column}.focus-card{grid-template-columns:1fr;padding:15px;gap:15px}.focus-settings{border-left:0;border-top:1px solid var(--line);padding:15px 0 0}.focus-history{grid-template-columns:1fr 1fr}.focus-history article:last-child{grid-column:1/-1}.focus-clock{font-size:62px}}
