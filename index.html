@@ -201,6 +201,13 @@
   <div class="saved-list" id="savedProblemList"><div class="saved-empty">No saved problems yet. Use the bookmark button in the problem table to build your shortlist.</div></div>
 </section>
 
+<section class="mastery-section" aria-labelledby="masteryHeading">
+  <div class="mastery-header"><div><div class="eyebrow">LEARN, REFLECT, IMPROVE</div><h2 id="masteryHeading">Mastery tracker</h2><p>Track how well you understand each problem, not just whether you solved it.</p></div><span class="pill" id="masteryRatedCount">0 rated</span></div>
+  <div class="mastery-overview" id="masteryOverview"></div>
+  <div class="mastery-review-head"><div><strong>Needs another look</strong><span>Problems marked Learning or Comfortable</span></div><select id="masteryReviewFilter" aria-label="Filter mastery review"><option value="all">All levels</option><option value="Learning">Learning</option><option value="Comfortable">Comfortable</option></select></div>
+  <div class="mastery-review-list" id="masteryReviewList"><div class="mastery-empty">Rate a problem in the table to start building your mastery picture.</div></div>
+</section>
+
 <section class="problems-wrap" id="problemsSection">
   <div class="problem-head">
     <div><h2 id="problemTitle">Start with the essentials</h2><p id="problemSubtitle">All 820 problems are embedded in this file; no network connection is needed to browse them.</p></div>
@@ -208,7 +215,7 @@
   </div>
   <div class="table-scroll">
     <table class="problem-table">
-      <thead><tr><th style="width:44px">Done</th><th>Problem</th><th>Difficulty</th><th>Pattern</th><th>Practice</th><th>Revision</th><th>Notes</th><th>Save</th></tr></thead>
+      <thead><tr><th style="width:44px">Done</th><th>Problem</th><th>Difficulty</th><th>Pattern</th><th>Practice</th><th>Revision</th><th>Notes</th><th>Save</th><th>Mastery</th></tr></thead>
       <tbody id="problemBody"></tbody>
     </table>
   </div>
