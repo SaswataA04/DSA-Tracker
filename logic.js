@@ -89,6 +89,7 @@ const REVISION_KEY = 'dsa-tracker-revision-v1';
 const NOTES_KEY = 'dsa-tracker-problem-notes-v1';
 const FOCUS_SESSIONS_KEY = 'dsa-tracker-focus-sessions-v1';
 const PRACTICE_HISTORY_KEY = 'dsa-tracker-practice-history-v1';
+const SAVED_PROBLEMS_KEY = 'dsa-tracker-saved-problems-v1';
 const $ = id => document.getElementById(id);
 
 function readJSON(key, fallback) {
@@ -115,6 +116,8 @@ let revisionSchedule = readJSON(REVISION_KEY, {});
 let problemNotes = readJSON(NOTES_KEY, {});
 if (!problemNotes || typeof problemNotes !== 'object' || Array.isArray(problemNotes)) problemNotes = {};
 let activeNotesProblemId = null;
+let savedProblems = readJSON(SAVED_PROBLEMS_KEY, []);
+if (!Array.isArray(savedProblems)) savedProblems = [];
 let practiceHistory = readJSON(PRACTICE_HISTORY_KEY, []);
 if (!Array.isArray(practiceHistory)) practiceHistory = [];
 let currentPracticeProblemId = null;
@@ -692,7 +695,8 @@ const BACKUP_KEYS = {
   revisionSchedule: REVISION_KEY,
   problemNotes: NOTES_KEY,
   focusSessions: FOCUS_SESSIONS_KEY,
-  practiceHistory: PRACTICE_HISTORY_KEY
+  practiceHistory: PRACTICE_HISTORY_KEY,
+  savedProblems: SAVED_PROBLEMS_KEY
 };
 
 function createProgressBackup() {
@@ -720,6 +724,7 @@ function validateProgressBackup(backup) {
   const isKnownId = id => typeof id === 'string' && knownIds.has(id);
   if (!Array.isArray(data.completed) || !data.completed.every(isKnownId)) throw new Error('The backup contains an invalid completed-problems list.');
   if (data.practiceHistory !== undefined && (!Array.isArray(data.practiceHistory) || !data.practiceHistory.every(isKnownId))) throw new Error('The backup contains invalid practice history.');
+  if (data.savedProblems !== undefined && (!Array.isArray(data.savedProblems) || !data.savedProblems.every(isKnownId))) throw new Error('The backup contains an invalid saved-problems list.');
   for (const name of ['dailyReviewHistory', 'activityHistory', 'revisionSchedule', 'problemNotes']) {
     if (!data[name] || typeof data[name] !== 'object' || Array.isArray(data[name])) throw new Error(`The backup contains invalid ${name} data.`);
   }
@@ -742,7 +747,7 @@ function validateProgressBackup(backup) {
   return {
     completed: data.completed.length, activityDays: Object.keys(data.activityHistory).length,
     revisionItems: Object.keys(data.revisionSchedule).length, journalNotes: Object.keys(data.problemNotes).length,
-    focusSessions: data.focusSessions.length, practicePicks: (data.practiceHistory || []).length
+    focusSessions: data.focusSessions.length, practicePicks: (data.practiceHistory || []).length, savedProblems: (data.savedProblems || []).length
   };
 }
 
@@ -781,7 +786,7 @@ function restoreSelectedBackup() {
       if (name === 'weeklyGoal') {
         if (data[name] === null || data[name] === undefined) localStorage.removeItem(key);
         else localStorage.setItem(key, String(data[name]));
-      } else localStorage.setItem(key, JSON.stringify(data[name] === undefined && name === 'practiceHistory' ? [] : data[name]));
+      } else localStorage.setItem(key, JSON.stringify(data[name] === undefined && (name === 'practiceHistory' || name === 'savedProblems') ? [] : data[name]));
     }
     $('backupFeedback').textContent = 'Backup restored. Reloading your tracker…';
     pendingProgressBackup = null;
@@ -999,6 +1004,32 @@ function renderPatterns() {
     </button>`).join('') || '<div class="empty">No patterns match your filters.</div>';
 }
 
+function saveSavedProblems() {
+  localStorage.setItem(SAVED_PROBLEMS_KEY, JSON.stringify(savedProblems));
+}
+
+function toggleSavedProblem(id) {
+  if (!problems.some(problem => problem.id === id)) return;
+  const saved = new Set(savedProblems);
+  if (saved.has(id)) saved.delete(id);
+  else saved.add(id);
+  savedProblems = [...saved];
+  saveSavedProblems();
+  renderSavedProblems();
+  renderProblems();
+}
+
+function renderSavedProblems() {
+  const savedSet = new Set(savedProblems);
+  const entries = problems.filter(problem => savedSet.has(problem.id));
+  $('savedCount').textContent = `${entries.length} saved`;
+  $('savedProblemList').innerHTML = entries.length ? entries.map(problem => `
+    <article class="saved-item">
+      <div class="saved-item-main"><a href="${problem.url}" target="_blank" rel="noreferrer">${problem.name} ↗</a><small>${problem.difficulty} · ${problem.pattern}</small></div>
+      <div class="saved-item-actions"><button type="button" onclick="toggleProblem('${problem.id}')">${completed.has(problem.id) ? 'Solved ✓' : 'Mark done'}</button><button type="button" class="saved-remove" onclick="toggleSavedProblem('${problem.id}')" aria-label="Remove ${problem.name} from saved problems">Remove</button></div>
+    </article>`).join('') : '<div class="saved-empty">No saved problems yet. Use the bookmark button in the problem table to build your shortlist.</div>';
+}
+
 function renderProblems() {
   const query = $('searchInput').value.toLowerCase();
   const list = problems.filter(problem =>
@@ -1019,7 +1050,8 @@ function renderProblems() {
       <td><a class="ext" href="${problem.url}" target="_blank" rel="noreferrer">Solve ↗</a></td>
       <td>${completed.has(problem.id) ? (revisionSchedule[problem.id] ? '<span class="revision-added">In queue</span>' : `<button class="revision-add" type="button" onclick="addToRevision('${problem.id}')">+ Add</button>`) : '<span class="revision-muted">Complete first</span>'}</td>
       <td><button class="journal-edit" type="button" onclick="openProblemNotes('${problem.id}')">${problemNotes[problem.id] ? 'Edit note' : '+ Notes'}</button></td>
-    </tr>`).join('') || '<tr><td colspan="7" class="empty">No problems found.</td></tr>';
+      <td><button class="saved-toggle ${savedProblems.includes(problem.id) ? 'is-saved' : ''}" type="button" onclick="toggleSavedProblem('${problem.id}')" aria-label="${savedProblems.includes(problem.id) ? 'Remove from' : 'Add to'} saved problems">${savedProblems.includes(problem.id) ? '★ Saved' : '☆ Save'}</button></td>
+    </tr>`).join('') || '<tr><td colspan="8" class="empty">No problems found.</td></tr>';
 }
 
 function selectPattern(index) {
@@ -1103,6 +1135,9 @@ $('resetBtn').onclick = () => {
     localStorage.removeItem(FOCUS_SESSIONS_KEY);
     practiceHistory = [];
     localStorage.removeItem(PRACTICE_HISTORY_KEY);
+    savedProblems = [];
+    localStorage.removeItem(SAVED_PROBLEMS_KEY);
+    renderSavedProblems();
     renderPracticeMode();
     resetFocusTimer();
     renderFocusHistory();
@@ -1144,6 +1179,7 @@ $('activityNext').addEventListener('click',()=>{const now=new Date();if(activity
 initializeProgressBackup();
 initializeFocusSessions();
 initializePracticeMode();
+renderSavedProblems();
 renderStats();
 renderPatterns();
 renderProblems();
