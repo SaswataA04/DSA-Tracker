@@ -608,7 +608,7 @@ function renderProblems() {
   $('problemBody').innerHTML = list.map(problem => `
     <tr>
       <td><input class="check" type="checkbox" ${completed.has(problem.id) ? 'checked' : ''} aria-label="Mark ${problem.name} complete" onchange="toggleProblem('${problem.id}')"></td>
-      <td><span class="pname" style="${completed.has(problem.id) ? 'text-decoration:line-through;color:#778091' : ''}">${problem.name}</span><span class="sub">LeetCode problem</span></td>
+      <td><a class="pname problem-title-link" href="${problem.url}" target="_blank" rel="noreferrer" style="${completed.has(problem.id) ? 'text-decoration:line-through;color:#778091' : ''}">${problem.name} ↗</a><span class="sub">Open problem on LeetCode · use Notes to save your approach</span></td>
       <td><span class="difficulty ${problem.difficulty.toLowerCase()}">${problem.difficulty}</span></td>
       <td>${problem.pattern}</td>
       <td><a class="ext" href="${problem.url}" target="_blank" rel="noreferrer">Solve ↗</a></td>
