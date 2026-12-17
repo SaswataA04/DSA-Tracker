@@ -561,7 +561,7 @@ function renderProblems() {
       <td>${problem.pattern}</td>
       <td><a class="ext" href="${problem.url}" target="_blank" rel="noreferrer">Solve ↗</a></td>
       <td>${completed.has(problem.id) ? (revisionSchedule[problem.id] ? '<span class="revision-added">In queue</span>' : `<button class="revision-add" type="button" onclick="addToRevision(\'${problem.id}\')">+ Add</button>`) : '<span class="revision-muted">Complete first</span>'}</td>
-    </tr>`).join('') || '<tr><td colspan="5" class="empty">No problems found.</td></tr>';
+    </tr>`).join('') || '<tr><td colspan="6" class="empty">No problems found.</td></tr>';
 }
 
 function selectPattern(index) {
