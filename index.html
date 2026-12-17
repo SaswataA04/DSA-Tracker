@@ -48,6 +48,25 @@
   </div>
 </section>
 
+
+<section class="activity-section" aria-labelledby="activityHeading">
+  <div class="activity-heading">
+    <div><div class="eyebrow">YOUR CONSISTENCY, AT A GLANCE</div><h2 id="activityHeading">DSA activity</h2><p>Every completed problem leaves a mark. Keep showing up.</p></div>
+    <div class="activity-month-nav"><button class="icon-btn" id="activityPrev" type="button" aria-label="Previous month">‹</button><strong id="activityMonthLabel" aria-live="polite"></strong><button class="icon-btn" id="activityNext" type="button" aria-label="Next month">›</button></div>
+  </div>
+  <div class="activity-summary">
+    <article class="activity-stat"><span>Current streak</span><strong id="currentStreak">0 days</strong><small>Consecutive active days</small></article>
+    <article class="activity-stat"><span>Longest streak</span><strong id="longestStreak">0 days</strong><small>Your personal best</small></article>
+    <article class="activity-stat"><span>This month</span><strong id="monthSolved">0</strong><small>Problems completed</small></article>
+    <article class="activity-stat"><span>Active days</span><strong id="monthActiveDays">0</strong><small>Days you practiced</small></article>
+  </div>
+  <div class="heatmap-card">
+    <div class="heatmap-topline"><span id="heatmapRange">Daily problem-solving activity</span><span class="heatmap-legend"><span>Less</span><i class="heat-level-0"></i><i class="heat-level-1"></i><i class="heat-level-2"></i><i class="heat-level-3"></i><i class="heat-level-4"></i><span>More</span></span></div>
+    <div class="heatmap-scroll"><div class="heatmap" id="activityHeatmap" role="group" aria-label="Daily DSA activity over the last year"></div></div>
+    <div class="heatmap-foot"><span id="activityTotal">0 problems completed in the last year</span><span>Activity is stored on this device</span></div>
+  </div>
+</section>
+
 <div class="section-title">
   <div><h2>Explore patterns</h2><p>Build intuition by grouping problems by the technique they use.</p></div>
   <span class="pill" id="patternCount">41 patterns</span>
