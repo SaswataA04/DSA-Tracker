@@ -125,6 +125,31 @@
   </div>
 </section>
 
+<section class="focus-section" aria-labelledby="focusHeading">
+  <div class="focus-header"><div><div class="eyebrow">MAKE EVERY MINUTE COUNT</div><h2 id="focusHeading">Focus sessions</h2><p>Work in focused blocks, take intentional breaks, and keep a record of your effort.</p></div><span class="pill" id="focusStatus">Ready when you are</span></div>
+  <div class="focus-card">
+    <div class="focus-timer-panel">
+      <div class="focus-mode-switch" role="group" aria-label="Timer mode"><button class="focus-mode active" id="focusModeButton" type="button">Focus</button><button class="focus-mode" id="breakModeButton" type="button">Short break</button></div>
+      <div class="focus-clock" id="focusClock" role="timer" aria-live="off">25:00</div>
+      <div class="focus-progress-track"><span id="focusProgressBar"></span></div>
+      <div class="focus-timer-actions"><button class="btn primary" id="focusStartBtn" type="button">Start focus</button><button class="btn" id="focusPauseBtn" type="button" disabled>Pause</button><button class="btn" id="focusFinishBtn" type="button" disabled>Finish</button><button class="btn" id="focusResetBtn" type="button">Reset</button></div>
+      <p class="focus-feedback" id="focusFeedback" aria-live="polite">Choose a duration and begin. Your focus sessions are saved on this device.</p>
+    </div>
+    <div class="focus-settings">
+      <div class="focus-duration-grid"><label>Focus minutes<input id="focusDurationInput" type="number" min="5" max="90" step="5" value="25"></label><label>Break minutes<input id="breakDurationInput" type="number" min="1" max="30" step="1" value="5"></label></div>
+      <label class="focus-problem-label" for="focusProblemSelect">Link this session to a problem <span>Optional</span></label>
+      <select id="focusProblemSelect"><option value="">No linked problem</option></select>
+      <div class="focus-tips"><strong>How it works</strong><span>Finish a focus block to add it to your log. Pausing is fine; only actual elapsed time is recorded.</span></div>
+    </div>
+  </div>
+  <div class="focus-history">
+    <article><span>Total focused time</span><strong id="focusTotalTime">0 min</strong><small>Across saved sessions</small></article>
+    <article><span>Sessions completed</span><strong id="focusSessionCount">0</strong><small>Focus blocks logged</small></article>
+    <article><span>Today</span><strong id="focusTodayTime">0 min</strong><small>Focused time today</small></article>
+  </div>
+  <div class="focus-log-card"><div class="focus-log-head"><strong>Recent sessions</strong><span id="focusLogCount">No sessions yet</span></div><div id="focusSessionList" class="focus-session-list" aria-live="polite"><div class="focus-empty">Your completed focus sessions will appear here.</div></div></div>
+</section>
+
 <section class="revision-section" aria-labelledby="revisionHeading">
   <div class="revision-header"><div><div class="eyebrow">REMEMBER WHAT YOU LEARN</div><h2 id="revisionHeading">Smart revision queue</h2><p>Add completed problems and revisit them at gradually increasing intervals.</p></div><span class="pill" id="revisionSummary">0 due · 0 scheduled</span></div>
   <div class="revision-card"><div class="revision-toolbar"><div><strong id="revisionDueCount">Nothing due right now</strong><small id="revisionNextHint">Add a completed problem from the list below to start your queue.</small></div><span class="revision-method">1 · 3 · 7 · 14 · 30 day intervals</span></div><div id="revisionList" class="revision-list" aria-live="polite"></div></div>
