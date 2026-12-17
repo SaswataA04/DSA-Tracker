@@ -701,7 +701,7 @@ function createProgressBackup() {
     const raw = localStorage.getItem(key);
     if (name === 'weeklyGoal') data[name] = raw;
     else {
-      try { data[name] = raw === null ? (name === 'completed' || name === 'focusSessions' ? [] : {}) : JSON.parse(raw); }
+      try { data[name] = raw === null ? (name === 'completed' || name === 'focusSessions' || name === 'practiceHistory' ? [] : {}) : JSON.parse(raw); }
       catch { throw new Error(`Stored data for ${name} is not valid JSON. Export cannot continue safely.`); }
     }
   }
