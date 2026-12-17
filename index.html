@@ -125,6 +125,19 @@
   </div>
 </section>
 
+<section class="practice-section" aria-labelledby="practiceHeading">
+  <div class="practice-header"><div><div class="eyebrow">YOUR NEXT CHALLENGE</div><h2 id="practiceHeading">Smart practice mode</h2><p>Get an unsolved problem matched to the difficulty and pattern you want to practise.</p></div><span class="pill" id="practicePoolCount">820 available</span></div>
+  <div class="practice-card">
+    <div class="practice-controls">
+      <label>Difficulty<select id="practiceDifficulty"><option value="all">Any difficulty</option><option value="Easy">Easy</option><option value="Medium">Medium</option><option value="Hard">Hard</option></select></label>
+      <label>Pattern<select id="practicePattern"><option value="all">Any pattern</option></select></label>
+      <button class="btn primary" id="pickProblemBtn" type="button">Pick my next problem ↗</button>
+    </div>
+    <div class="practice-result" id="practiceResult" aria-live="polite"><div class="practice-placeholder"><strong>Ready for a challenge?</strong><span>Choose your filters and let the tracker pick an unsolved problem for you.</span></div></div>
+    <div class="practice-foot"><span id="practiceHistoryHint">Recently picked problems are avoided until the available pool runs low.</span><button class="practice-reset" id="clearPracticeHistoryBtn" type="button">Clear pick history</button></div>
+  </div>
+</section>
+
 <section class="backup-section" aria-labelledby="backupHeading">
   <div class="backup-header"><div><div class="eyebrow">KEEP YOUR PROGRESS SAFE</div><h2 id="backupHeading">Progress backup &amp; restore</h2><p>Download a copy of your tracker data or restore it on this browser later.</p></div><span class="pill">Offline · Private</span></div>
   <div class="backup-card">
