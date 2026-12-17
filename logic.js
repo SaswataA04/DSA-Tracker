@@ -116,7 +116,6 @@ function save() {
   renderStats();
   renderAnalytics();
   renderWeeklyGoal();
-renderRevisionQueue();
   renderRevisionQueue();
 }
 
@@ -659,3 +658,4 @@ renderDailyReview();
 renderActivityHeatmap();
 renderAnalytics();
 renderWeeklyGoal();
+renderRevisionQueue();
