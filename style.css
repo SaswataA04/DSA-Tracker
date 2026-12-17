@@ -273,3 +273,7 @@ button{cursor:pointer}
 .notes-dialog-foot>div{display:flex;gap:8px}
 .notes-dialog-foot .btn{font-size:11px;padding:8px 12px}
 @media(max-width:650px){.journal-header{align-items:flex-start;flex-direction:column}.notes-dialog form{padding:16px}.notes-two-col{grid-template-columns:1fr}.notes-dialog-foot{align-items:flex-start;flex-direction:column}.notes-dialog-foot>div{width:100%;justify-content:flex-end}}
+
+/* Make the problem title an obvious external link */
+.problem-title-link{display:inline-block;text-decoration:none;color:var(--text);cursor:pointer}
+.problem-title-link:hover{color:var(--blue);text-decoration:underline}
