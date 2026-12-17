@@ -1401,7 +1401,7 @@ function startInterview() {
   interviewQuestionIndex = 0;
   saveActiveInterview();
   $('interviewResultsView').hidden = true;
-  openInterviewPage(true);
+  if (!interviewRouteActive) openInterviewPage(true);
   showInterviewView('active');
   renderInterviewQuestion();
   startInterviewTimer();
