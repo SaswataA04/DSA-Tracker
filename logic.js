@@ -612,8 +612,8 @@ function renderProblems() {
       <td><span class="difficulty ${problem.difficulty.toLowerCase()}">${problem.difficulty}</span></td>
       <td>${problem.pattern}</td>
       <td><a class="ext" href="${problem.url}" target="_blank" rel="noreferrer">Solve ↗</a></td>
-      <td>${completed.has(problem.id) ? (revisionSchedule[problem.id] ? '<span class="revision-added">In queue</span>' : `<button class="revision-add" type="button" onclick="addToRevision(\'${problem.id}\')">+ Add</button>`) : '<span class="revision-muted">Complete first</span>'}</td>
-      <td><button class="journal-edit" type="button" onclick="openProblemNotes(\'${problem.id}\')">${problemNotes[problem.id] ? 'Edit note' : '+ Notes'}</button></td>
+      <td>${completed.has(problem.id) ? (revisionSchedule[problem.id] ? '<span class="revision-added">In queue</span>' : `<button class="revision-add" type="button" onclick="addToRevision('${problem.id}')">+ Add</button>`) : '<span class="revision-muted">Complete first</span>'}</td>
+      <td><button class="journal-edit" type="button" onclick="openProblemNotes('${problem.id}')">${problemNotes[problem.id] ? 'Edit note' : '+ Notes'}</button></td>
     </tr>`).join('') || '<tr><td colspan="7" class="empty">No problems found.</td></tr>';
 }
 
