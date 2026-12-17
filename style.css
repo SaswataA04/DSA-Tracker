@@ -324,3 +324,25 @@ button{cursor:pointer}
 .focus-session-row>span{font-size:10px;color:var(--accent);white-space:nowrap}
 .focus-empty{padding:14px 4px;color:var(--muted);font-size:10px;text-align:center}
 @media(max-width:700px){.focus-header{align-items:flex-start;flex-direction:column}.focus-card{grid-template-columns:1fr;padding:15px;gap:15px}.focus-settings{border-left:0;border-top:1px solid var(--line);padding:15px 0 0}.focus-history{grid-template-columns:1fr 1fr}.focus-history article:last-child{grid-column:1/-1}.focus-clock{font-size:62px}}
+
+/* Progress backup and restore */
+.backup-section{margin:28px 0 30px}
+.backup-header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:13px}
+.backup-header h2{font-size:20px;letter-spacing:-.55px;margin:6px 0 3px}
+.backup-header p{font-size:12px;color:var(--muted);margin:0}
+.backup-header>.pill{font-size:10px;white-space:nowrap}
+.backup-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:20px;padding:17px 19px;border:1px solid var(--line);border-radius:13px;background:#11151e}
+.backup-copy{display:flex;flex-direction:column;gap:5px;min-width:0}
+.backup-copy strong{font-size:13px}
+.backup-copy span{font-size:11px;color:var(--muted);line-height:1.55}
+.backup-copy small{font-size:10px;color:#a7aebe}
+.backup-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.backup-actions .btn,.backup-preview .btn{font-size:11px;padding:9px 13px}
+.backup-feedback{flex-basis:100%;text-align:right;color:var(--muted);font-size:10px;min-height:14px}
+.backup-preview{margin-top:10px;padding:14px 16px;border:1px solid #46543d;border-radius:11px;background:#141a16}
+.backup-preview[hidden]{display:none}
+.backup-preview>div{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.backup-preview strong{font-size:12px;color:var(--accent)}
+.backup-preview>div span,.backup-preview p{font-size:10px;color:var(--muted)}
+.backup-preview p{line-height:1.6;margin:8px 0 12px}
+@media(max-width:650px){.backup-header{align-items:flex-start;flex-direction:column}.backup-card{grid-template-columns:1fr}.backup-actions{justify-content:flex-start}.backup-feedback{text-align:left}}
