@@ -734,7 +734,7 @@ function validateProgressBackup(backup) {
   if (data.practiceHistory !== undefined && (!Array.isArray(data.practiceHistory) || !data.practiceHistory.every(isKnownId))) throw new Error('The backup contains invalid practice history.');
   if (data.savedProblems !== undefined && (!Array.isArray(data.savedProblems) || !data.savedProblems.every(isKnownId))) throw new Error('The backup contains an invalid saved-problems list.');
   if (data.masteryRatings !== undefined && (!data.masteryRatings || typeof data.masteryRatings !== 'object' || Array.isArray(data.masteryRatings) || Object.entries(data.masteryRatings).some(([id, rating]) => !isKnownId(id) || !['Learning', 'Comfortable', 'Mastered'].includes(rating)))) throw new Error('The backup contains invalid mastery ratings.');
-  if (data.dailyChallenges !== undefined && (!data.dailyChallenges || typeof data.dailyChallenges !== 'object' || Array.isArray(data.dailyChallenges) || Object.entries(data.dailyChallenges).some(([date, id]) => !/^\\d{4}-\\d{2}-\\d{2}$/.test(date) || !isKnownId(id)))) throw new Error('The backup contains invalid daily challenges.');
+  if (data.dailyChallenges !== undefined && (!data.dailyChallenges || typeof data.dailyChallenges !== 'object' || Array.isArray(data.dailyChallenges) || Object.entries(data.dailyChallenges).some(([date, id]) => !/^\d{4}-\d{2}-\d{2}$/.test(date) || !isKnownId(id)))) throw new Error('The backup contains invalid daily challenges.');
   for (const name of ['dailyReviewHistory', 'activityHistory', 'revisionSchedule', 'problemNotes']) {
     if (!data[name] || typeof data[name] !== 'object' || Array.isArray(data[name])) throw new Error(`The backup contains invalid ${name} data.`);
   }
