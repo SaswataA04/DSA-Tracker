@@ -241,6 +241,83 @@
 
 <div class="toast" id="toast">Progress updated</div>
 
+<main id="interviewPage" class="interview-page" hidden aria-labelledby="interviewPageTitle">
+  <header class="interview-topbar">
+    <button class="interview-back-btn" id="interviewBackBtn" type="button">← Back to tracker</button>
+    <div class="interview-brand"><span class="interview-brand-mark">DS</span><span>MOCK INTERVIEW</span></div>
+    <span class="interview-local-badge">● Saved on this device</span>
+  </header>
+  <div class="interview-content">
+    <section id="interviewSetupView" class="interview-setup-view">
+      <div class="interview-intro">
+        <span class="eyebrow">REALISTIC PRACTICE. NO PRESSURE.</span>
+        <h1 id="interviewPageTitle">Your interview room<span>.</span></h1>
+        <p>Set the conditions, start the clock, and work through a randomized set from your 820-problem catalogue.</p>
+      </div>
+      <div class="interview-setup-grid">
+        <section class="interview-config-card">
+          <div class="interview-card-kicker">CONFIGURE SESSION</div>
+          <h2>Build your interview</h2>
+          <label for="interviewDuration">Time limit</label>
+          <select id="interviewDuration"><option value="30">30 minutes</option><option value="45" selected>45 minutes</option><option value="60">60 minutes</option><option value="90">90 minutes</option></select>
+          <label for="interviewDifficulty">Difficulty</label>
+          <select id="interviewDifficulty"><option value="mixed">Mixed difficulty</option><option value="Easy">Easy</option><option value="Medium">Medium</option><option value="Hard">Hard</option></select>
+          <label for="interviewQuestionCount">Number of questions</label>
+          <select id="interviewQuestionCount"><option value="1">1 question</option><option value="2">2 questions</option><option value="3" selected>3 questions</option><option value="5">5 questions</option><option value="8">8 questions</option><option value="10">10 questions</option></select>
+          <div class="interview-config-note">Questions are randomized from your catalogue. Previously solved problems can appear too, just like a real interview.</div>
+          <button class="interview-start-btn" id="startInterviewBtn" type="button">Start interview <span>→</span></button>
+        </section>
+        <aside class="interview-guidelines">
+          <div class="interview-card-kicker">HOW IT WORKS</div>
+          <h2>Stay in the room.</h2>
+          <ul>
+            <li><strong>One session, one clock.</strong> Your timer keeps running as you move between questions.</li>
+            <li><strong>Use LeetCode to solve.</strong> Open each selected problem in a separate tab.</li>
+            <li><strong>Record your outcome.</strong> Mark questions solved or skipped as you go.</li>
+            <li><strong>Finish deliberately.</strong> Leaving an active interview requires ending the session first.</li>
+          </ul>
+          <div class="interview-lock-note">⌑ &nbsp; Browser Back and the in-app Back button are guarded while an interview is active.</div>
+        </aside>
+      </div>
+      <section class="interview-history-card">
+        <div class="interview-history-heading"><div><span class="interview-card-kicker">YOUR PRACTICE RECORD</span><h2>Interview history</h2></div><span id="interviewHistoryCount" class="interview-history-count">0 sessions</span></div>
+        <div id="interviewHistoryList" class="interview-history-list"><div class="interview-history-empty">Your completed mock interviews will appear here.</div></div>
+      </section>
+    </section>
+    <section id="interviewActiveView" class="interview-active-view" hidden>
+      <div class="interview-session-heading">
+        <div><span class="interview-card-kicker">LIVE SESSION</span><h1>Interview in progress</h1><p id="interviewSessionMeta">Mixed · 3 questions</p></div>
+        <div class="interview-clock-card"><span>TIME REMAINING</span><strong id="interviewClock">45:00</strong><small id="interviewClockHint">Stay focused. You have this.</small></div>
+      </div>
+      <div class="interview-workspace">
+        <aside class="interview-question-nav"><div class="interview-question-nav-head"><strong>Questions</strong><span id="interviewQuestionProgress">1 / 3</span></div><div id="interviewQuestionList" class="interview-question-list"></div><div class="interview-nav-lock">Leaving this page is disabled until you end the interview.</div></aside>
+        <article class="interview-question-card">
+          <div class="interview-question-meta"><span id="interviewQuestionDifficulty" class="difficulty medium">Medium</span><span id="interviewQuestionPattern">Pattern</span><span id="interviewQuestionStatus" class="interview-status pending">Not reviewed</span></div>
+          <div class="interview-question-number" id="interviewQuestionNumber">QUESTION 01</div>
+          <h2 id="interviewProblemTitle">Problem title</h2>
+          <p id="interviewProblemDescription">Open the problem on LeetCode, solve it independently, then record your outcome here.</p>
+          <a id="interviewLeetCodeLink" class="interview-open-problem" href="#" target="_blank" rel="noreferrer">Open problem on LeetCode ↗</a>
+          <div class="interview-question-actions"><button id="interviewMarkSolvedBtn" class="interview-solved-btn" type="button">✓ Mark solved</button><button id="interviewSkipBtn" class="interview-skip-btn" type="button">Skip question</button></div>
+          <div class="interview-step-actions"><button id="interviewPreviousBtn" type="button">← Previous</button><button id="interviewNextBtn" type="button">Next question →</button></div>
+        </article>
+      </div>
+      <div class="interview-finish-row"><span>When you finish, your results are saved locally on this device.</span><button id="interviewFinishBtn" type="button">End interview</button></div>
+    </section>
+    <section id="interviewResultsView" class="interview-results-view" hidden>
+      <div class="interview-results-hero"><span class="interview-card-kicker">SESSION COMPLETE</span><h1 id="interviewResultsTitle">Interview complete.</h1><p id="interviewResultsSubtitle">Your session has been saved.</p></div>
+      <div id="interviewResultsSummary" class="interview-results-summary"></div>
+      <div id="interviewResultsQuestions" class="interview-results-questions"></div>
+      <button class="interview-start-btn interview-return-btn" id="interviewReturnBtn" type="button">Return to tracker →</button>
+    </section>
+  </div>
+  <dialog id="interviewExitDialog" class="interview-exit-dialog">
+    <div class="interview-exit-icon">!</div><span class="interview-card-kicker">INTERVIEW IN PROGRESS</span>
+    <h2>You can't leave just yet.</h2>
+    <p>Your interview is still running. End and save this session before returning to your tracker, or continue where you left off.</p>
+    <div class="interview-exit-actions"><button id="interviewContinueBtn" type="button">Continue interview</button><button id="interviewEndAndExitBtn" type="button">End interview &amp; go back</button></div>
+  </dialog>
+</main>
+
 <script type="text/plain" id="catalogData">
 @@1|Hash Map / Hash Set
 Two Sum|Easy
@@ -1123,6 +1200,7 @@ Peaks in Array|Hard
       ['saved-section','Saved problems','☆','Your bookmarked shortlist']
     ]},
     { title: 'Utilities', items: [
+      ['interview-page','Mock interview','▣','Timed interview simulation and results'],
       ['focus-section','Focus sessions','◷','Pomodoro timer and session history'],
       ['backup-section','Backup & restore','⇧','Export or restore your tracker data']
     ]}
@@ -1150,12 +1228,22 @@ Peaks in Array|Hard
       item.type = 'button';
       item.innerHTML = '<span class="tool-item-icon" aria-hidden="true">'+icon+'</span><span class="tool-item-copy"><strong>'+label+'</strong><small>'+description+'</small></span><span class="tool-item-arrow" aria-hidden="true">›</span>';
       item.addEventListener('click', () => {
+        if (id === 'interview-page') {
+          // Return focus while the main shell is still visible, then switch
+          // views and move focus into the interview page.
+          closeDrawer();
+          window.dispatchEvent(new CustomEvent('dsa:open-interview'));
+          document.getElementById('interviewBackBtn')?.focus({ preventScroll: true });
+          return;
+        }
         closeDrawer();
         const dialog = dialogs.get(id);
         if (dialog && !dialog.open) dialog.showModal();
       });
       section.append(item);
-      const original = document.querySelector('.'+id);
+      // The interview page is a standalone full-screen route, not a drawer
+      // dialog. Its class name matches the drawer item's ID, so exclude it.
+      const original = id === 'interview-page' ? null : document.querySelector('.'+id);
       if (original) {
         const dialog = document.createElement('dialog');
         dialog.className = 'feature-dialog';
@@ -1180,6 +1268,8 @@ Peaks in Array|Hard
     drawer.querySelector('.tools-close').focus();
   }
   function closeDrawer() {
+    const focusWasInside = drawer.contains(document.activeElement);
+    if (focusWasInside) document.getElementById('openToolsBtn')?.focus({ preventScroll: true });
     drawer.classList.remove('is-open');
     shade.classList.remove('is-visible');
     drawer.setAttribute('aria-hidden','true');
