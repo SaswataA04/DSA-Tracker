@@ -1229,10 +1229,10 @@ Peaks in Array|Hard
       item.innerHTML = '<span class="tool-item-icon" aria-hidden="true">'+icon+'</span><span class="tool-item-copy"><strong>'+label+'</strong><small>'+description+'</small></span><span class="tool-item-arrow" aria-hidden="true">›</span>';
       item.addEventListener('click', () => {
         if (id === 'interview-page') {
-          // Navigate before hiding the drawer so focus/aria-hidden changes
-          // cannot interfere with the interview transition.
-          window.dispatchEvent(new CustomEvent('dsa:open-interview'));
+          // Return focus while the main shell is still visible, then switch
+          // views and move focus into the interview page.
           closeDrawer();
+          window.dispatchEvent(new CustomEvent('dsa:open-interview'));
           document.getElementById('interviewBackBtn')?.focus({ preventScroll: true });
           return;
         }
