@@ -90,6 +90,7 @@ const NOTES_KEY = 'dsa-tracker-problem-notes-v1';
 const FOCUS_SESSIONS_KEY = 'dsa-tracker-focus-sessions-v1';
 const PRACTICE_HISTORY_KEY = 'dsa-tracker-practice-history-v1';
 const SAVED_PROBLEMS_KEY = 'dsa-tracker-saved-problems-v1';
+const MASTERY_KEY = 'dsa-tracker-mastery-v1';
 const $ = id => document.getElementById(id);
 
 function readJSON(key, fallback) {
@@ -116,6 +117,8 @@ let revisionSchedule = readJSON(REVISION_KEY, {});
 let problemNotes = readJSON(NOTES_KEY, {});
 if (!problemNotes || typeof problemNotes !== 'object' || Array.isArray(problemNotes)) problemNotes = {};
 let activeNotesProblemId = null;
+let masteryRatings = readJSON(MASTERY_KEY, {});
+if (!masteryRatings || typeof masteryRatings !== 'object' || Array.isArray(masteryRatings)) masteryRatings = {};
 let savedProblems = readJSON(SAVED_PROBLEMS_KEY, []);
 if (!Array.isArray(savedProblems)) savedProblems = [];
 let practiceHistory = readJSON(PRACTICE_HISTORY_KEY, []);
@@ -696,7 +699,8 @@ const BACKUP_KEYS = {
   problemNotes: NOTES_KEY,
   focusSessions: FOCUS_SESSIONS_KEY,
   practiceHistory: PRACTICE_HISTORY_KEY,
-  savedProblems: SAVED_PROBLEMS_KEY
+  savedProblems: SAVED_PROBLEMS_KEY,
+  masteryRatings: MASTERY_KEY
 };
 
 function createProgressBackup() {
@@ -725,6 +729,7 @@ function validateProgressBackup(backup) {
   if (!Array.isArray(data.completed) || !data.completed.every(isKnownId)) throw new Error('The backup contains an invalid completed-problems list.');
   if (data.practiceHistory !== undefined && (!Array.isArray(data.practiceHistory) || !data.practiceHistory.every(isKnownId))) throw new Error('The backup contains invalid practice history.');
   if (data.savedProblems !== undefined && (!Array.isArray(data.savedProblems) || !data.savedProblems.every(isKnownId))) throw new Error('The backup contains an invalid saved-problems list.');
+  if (data.masteryRatings !== undefined && (!data.masteryRatings || typeof data.masteryRatings !== 'object' || Array.isArray(data.masteryRatings) || Object.entries(data.masteryRatings).some(([id, rating]) => !isKnownId(id) || !['Learning', 'Comfortable', 'Mastered'].includes(rating)))) throw new Error('The backup contains invalid mastery ratings.');
   for (const name of ['dailyReviewHistory', 'activityHistory', 'revisionSchedule', 'problemNotes']) {
     if (!data[name] || typeof data[name] !== 'object' || Array.isArray(data[name])) throw new Error(`The backup contains invalid ${name} data.`);
   }
@@ -786,7 +791,7 @@ function restoreSelectedBackup() {
       if (name === 'weeklyGoal') {
         if (data[name] === null || data[name] === undefined) localStorage.removeItem(key);
         else localStorage.setItem(key, String(data[name]));
-      } else localStorage.setItem(key, JSON.stringify(data[name] === undefined && (name === 'practiceHistory' || name === 'savedProblems') ? [] : data[name]));
+      } else localStorage.setItem(key, JSON.stringify(data[name] === undefined && (name === 'practiceHistory' || name === 'savedProblems') ? [] : data[name] === undefined && name === 'masteryRatings' ? {} : data[name]));
     }
     $('backupFeedback').textContent = 'Backup restored. Reloading your tracker…';
     pendingProgressBackup = null;
@@ -1030,6 +1035,32 @@ function renderSavedProblems() {
     </article>`).join('') : '<div class="saved-empty">No saved problems yet. Use the bookmark button in the problem table to build your shortlist.</div>';
 }
 
+const MASTERY_LEVELS = ['Learning', 'Comfortable', 'Mastered'];
+
+function setProblemMastery(id, level) {
+  if (!problems.some(problem => problem.id === id)) return;
+  if (level === 'none') delete masteryRatings[id];
+  else if (MASTERY_LEVELS.includes(level)) masteryRatings[id] = level;
+  else return;
+  localStorage.setItem(MASTERY_KEY, JSON.stringify(masteryRatings));
+  renderMasteryTracker();
+}
+
+function renderMasteryTracker() {
+  const counts = Object.fromEntries(MASTERY_LEVELS.map(level => [level, 0]));
+  for (const level of Object.values(masteryRatings)) if (counts[level] !== undefined) counts[level]++;
+  const rated = Object.values(counts).reduce((sum, count) => sum + count, 0);
+  $('masteryRatedCount').textContent = `${rated} rated`;
+  $('masteryOverview').innerHTML = MASTERY_LEVELS.map(level => `
+    <article class="mastery-stat mastery-${level.toLowerCase()}"><span>${level}</span><strong>${counts[level]}</strong><small>${level === 'Learning' ? 'Revisit soon' : level === 'Comfortable' ? 'Keep practising' : 'Feeling solid'}</small></article>
+  `).join('');
+  const filter = $('masteryReviewFilter').value;
+  const review = problems.filter(problem => ['Learning', 'Comfortable'].includes(masteryRatings[problem.id]) && (filter === 'all' || masteryRatings[problem.id] === filter));
+  $('masteryReviewList').innerHTML = review.length ? review.slice(0, 12).map(problem => `
+    <article class="mastery-review-item"><div><a href="${problem.url}" target="_blank" rel="noreferrer">${problem.name} ↗</a><small>${problem.pattern} · ${problem.difficulty}</small></div><span class="mastery-chip mastery-${masteryRatings[problem.id].toLowerCase()}">${masteryRatings[problem.id]}</span></article>
+  `).join('') + (review.length > 12 ? `<p class="mastery-more">Showing 12 of ${review.length}. Use the table's mastery selector to update any problem.</p>` : '') : '<div class="mastery-empty">Nothing in this review list. Rate solved problems as Learning or Comfortable when they need another pass.</div>';
+}
+
 function renderProblems() {
   const query = $('searchInput').value.toLowerCase();
   const list = problems.filter(problem =>
@@ -1051,7 +1082,8 @@ function renderProblems() {
       <td>${completed.has(problem.id) ? (revisionSchedule[problem.id] ? '<span class="revision-added">In queue</span>' : `<button class="revision-add" type="button" onclick="addToRevision('${problem.id}')">+ Add</button>`) : '<span class="revision-muted">Complete first</span>'}</td>
       <td><button class="journal-edit" type="button" onclick="openProblemNotes('${problem.id}')">${problemNotes[problem.id] ? 'Edit note' : '+ Notes'}</button></td>
       <td><button class="saved-toggle ${savedProblems.includes(problem.id) ? 'is-saved' : ''}" type="button" onclick="toggleSavedProblem('${problem.id}')" aria-label="${savedProblems.includes(problem.id) ? 'Remove from' : 'Add to'} saved problems">${savedProblems.includes(problem.id) ? '★ Saved' : '☆ Save'}</button></td>
-    </tr>`).join('') || '<tr><td colspan="8" class="empty">No problems found.</td></tr>';
+      <td><select class="mastery-select mastery-${(masteryRatings[problem.id] || 'none').toLowerCase()}" aria-label="Mastery for ${problem.name}" onchange="setProblemMastery('${problem.id}', this.value)"><option value="none" ${!masteryRatings[problem.id] ? 'selected' : ''}>Rate…</option><option value="Learning" ${masteryRatings[problem.id] === 'Learning' ? 'selected' : ''}>Learning</option><option value="Comfortable" ${masteryRatings[problem.id] === 'Comfortable' ? 'selected' : ''}>Comfortable</option><option value="Mastered" ${masteryRatings[problem.id] === 'Mastered' ? 'selected' : ''}>Mastered</option></select></td>
+    </tr>`).join('') || '<tr><td colspan="9" class="empty">No problems found.</td></tr>';
 }
 
 function selectPattern(index) {
@@ -1138,6 +1170,9 @@ $('resetBtn').onclick = () => {
     localStorage.removeItem(PRACTICE_HISTORY_KEY);
     savedProblems = [];
     localStorage.removeItem(SAVED_PROBLEMS_KEY);
+    masteryRatings = {};
+    localStorage.removeItem(MASTERY_KEY);
+    renderMasteryTracker();
     renderSavedProblems();
     renderPracticeMode();
     resetFocusTimer();
@@ -1180,6 +1215,8 @@ $('activityNext').addEventListener('click',()=>{const now=new Date();if(activity
 initializeProgressBackup();
 initializeFocusSessions();
 initializePracticeMode();
+$('masteryReviewFilter').addEventListener('change', renderMasteryTracker);
+renderMasteryTracker();
 renderSavedProblems();
 renderStats();
 renderPatterns();
