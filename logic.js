@@ -85,6 +85,7 @@ const DONE_KEY = 'dsa-clone-done';
 const REVIEW_KEY = 'dsa-clone-daily-review';
 const ACTIVITY_KEY = 'dsa-tracker-activity-v1';
 const WEEKLY_GOAL_KEY = 'dsa-tracker-weekly-goal-v1';
+const REVISION_KEY = 'dsa-tracker-revision-v1';
 const $ = id => document.getElementById(id);
 
 function readJSON(key, fallback) {
@@ -107,12 +108,16 @@ if (!dailyReviewHistory || typeof dailyReviewHistory !== 'object' || Array.isArr
 }
 let selectedPattern = '';
 let activeTab = 'all';
+let revisionSchedule = readJSON(REVISION_KEY, {});
+if (!revisionSchedule || typeof revisionSchedule !== 'object' || Array.isArray(revisionSchedule)) revisionSchedule = {};
 
 function save() {
   localStorage.setItem(DONE_KEY, JSON.stringify([...completed]));
   renderStats();
   renderAnalytics();
   renderWeeklyGoal();
+renderRevisionQueue();
+  renderRevisionQueue();
 }
 
 function localDateKey(date = new Date()) {
@@ -290,6 +295,66 @@ function renderWeeklyGoal() {
     : weekCount === 0
       ? 'Your week is a blank page. Start with one problem today.'
       : `${remaining} more to go. Aim for about ${dailyPace} a day to reach your target.`;
+}
+
+function saveRevisionSchedule() {
+  localStorage.setItem(REVISION_KEY, JSON.stringify(revisionSchedule));
+}
+
+function addToRevision(id) {
+  const problem = problems.find(item => item.id === id);
+  if (!problem || !completed.has(id)) return;
+  if (!revisionSchedule[id]) {
+    revisionSchedule[id] = { due: localDateKey(), interval: 0, reviews: 0, added: localDateKey() };
+    saveRevisionSchedule();
+  }
+  renderRevisionQueue();
+  renderProblems();
+  $('toast').textContent = 'Added to your revision queue';
+  $('toast').classList.add('show');
+  setTimeout(() => $('toast').classList.remove('show'), 1300);
+}
+
+function reviewRevision(id, rating) {
+  const item = revisionSchedule[id];
+  if (!item || !['again', 'hard', 'good', 'easy'].includes(rating)) return;
+  const today = new Date();
+  const intervals = [1, 3, 7, 14, 30, 60];
+  let index = Math.max(0, intervals.indexOf(Number(item.interval)));
+  if (rating === 'again') index = 0;
+  else if (rating === 'hard') index = Math.max(0, Math.min(intervals.length - 1, index + (item.reviews === 0 ? 0 : 0)));
+  else if (rating === 'good') index = Math.min(intervals.length - 1, index + 1);
+  else index = Math.min(intervals.length - 1, index + 2);
+  const days = intervals[index];
+  const due = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  due.setDate(due.getDate() + days);
+  item.interval = days;
+  item.due = localDateKey(due);
+  item.reviews = (Number(item.reviews) || 0) + 1;
+  item.lastReviewed = localDateKey(today);
+  item.lastRating = rating;
+  saveRevisionSchedule();
+  renderRevisionQueue();
+}
+
+function renderRevisionQueue() {
+  const entries = Object.entries(revisionSchedule)
+    .map(([id, data]) => ({ id, data, problem: problems.find(problem => problem.id === id) }))
+    .filter(item => item.problem && item.data && /^\\d{4}-\\d{2}-\\d{2}$/.test(item.data.due || ''));
+  const today = localDateKey();
+  const due = entries.filter(item => item.data.due <= today).sort((a,b) => a.data.due.localeCompare(b.data.due));
+  const upcoming = entries.filter(item => item.data.due > today).sort((a,b) => a.data.due.localeCompare(b.data.due));
+  $('revisionSummary').textContent = `${due.length} due · ${entries.length} scheduled`;
+  $('revisionDueCount').textContent = due.length ? `${due.length} problem${due.length === 1 ? '' : 's'} ready to review` : 'Nothing due right now';
+  $('revisionNextHint').textContent = upcoming.length
+    ? `${upcoming.length} scheduled for later · next: ${upcoming[0].data.due}`
+    : entries.length ? 'You are all caught up. Add another completed problem whenever you are ready.' : 'Mark a problem as done, then add it to revision from the problem list.';
+  const visible = due.slice(0, 8);
+  $('revisionList').innerHTML = visible.length ? visible.map(({id,data,problem}) => `
+    <article class="revision-item">
+      <div class="revision-item-main"><a href="${problem.url}" target="_blank" rel="noreferrer">${problem.name} ↗</a><small>${problem.difficulty} · ${problem.pattern} · ${data.reviews || 0} review${data.reviews === 1 ? '' : 's'} · due ${data.due}</small></div>
+      <div class="revision-actions"><button type="button" onclick="reviewRevision('${id}','again')" title="Review again in 1 day">Again</button><button type="button" onclick="reviewRevision('${id}','hard')" title="Schedule a short interval">Hard</button><button type="button" onclick="reviewRevision('${id}','good')">Good</button><button type="button" onclick="reviewRevision('${id}','easy')">Easy</button></div>
+    </article>`).join('') + (due.length > visible.length ? `<p class="revision-more">Showing 8 of ${due.length} due problems. Review these to reveal the next set.</p>` : '') : '<div class="revision-empty">Your queue is clear. Add a completed problem below to build your revision habit.</div>';
 }
 
 function renderStats() {
@@ -496,6 +561,7 @@ function renderProblems() {
       <td><span class="difficulty ${problem.difficulty.toLowerCase()}">${problem.difficulty}</span></td>
       <td>${problem.pattern}</td>
       <td><a class="ext" href="${problem.url}" target="_blank" rel="noreferrer">Solve ↗</a></td>
+      <td>${completed.has(problem.id) ? (revisionSchedule[problem.id] ? '<span class="revision-added">In queue</span>' : `<button class="revision-add" type="button" onclick="addToRevision(\'${problem.id}\')">+ Add</button>`) : '<span class="revision-muted">Complete first</span>'}</td>
     </tr>`).join('') || '<tr><td colspan="5" class="empty">No problems found.</td></tr>';
 }
 
@@ -549,11 +615,14 @@ $('resetBtn').onclick = () => {
     activityHistory = {};
     localStorage.removeItem(REVIEW_KEY);
     localStorage.removeItem(ACTIVITY_KEY);
+    revisionSchedule = {};
+    localStorage.removeItem(REVISION_KEY);
     save();
     renderPatterns();
     renderProblems();
     renderDailyReview();
     renderActivityHeatmap();
+    renderRevisionQueue();
   }
 };
 document.addEventListener('keydown', event => {
