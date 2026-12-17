@@ -1241,7 +1241,9 @@ Peaks in Array|Hard
         if (dialog && !dialog.open) dialog.showModal();
       });
       section.append(item);
-      const original = document.querySelector('.'+id);
+      // The interview page is a standalone full-screen route, not a drawer
+      // dialog. Its class name matches the drawer item's ID, so exclude it.
+      const original = id === 'interview-page' ? null : document.querySelector('.'+id);
       if (original) {
         const dialog = document.createElement('dialog');
         dialog.className = 'feature-dialog';
