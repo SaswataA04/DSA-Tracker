@@ -211,3 +211,32 @@ button{cursor:pointer}
 .goal-settings small{color:var(--muted);font-size:9px;margin-top:7px;line-height:1.4}
 .goal-feedback{font-size:10px;color:var(--accent);margin:8px 0 0;line-height:1.4}
 @media(max-width:700px){.goal-header{align-items:flex-start;flex-direction:column}.goal-card{grid-template-columns:1fr;gap:17px;padding:15px}.goal-settings{border-left:0;border-top:1px solid var(--line);padding:14px 0 0}.goal-stats{gap:7px}.goal-stats strong{font-size:19px}.goal-stats span{font-size:9px}}
+
+
+/* Smart spaced-repetition queue */
+.revision-section{margin:30px 0 34px}
+.revision-header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:14px}
+.revision-header h2{font-size:20px;letter-spacing:-.55px;margin:6px 0 3px}
+.revision-header p{font-size:12px;color:var(--muted);margin:0}
+.revision-header .pill{font-size:10px;white-space:nowrap}
+.revision-card{border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,#151923,#10131a);padding:16px 18px}
+.revision-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.revision-toolbar strong,.revision-toolbar small{display:block}
+.revision-toolbar strong{font-size:13px}
+.revision-toolbar small{font-size:10px;color:var(--muted);margin-top:3px}
+.revision-method{font-size:10px;color:var(--muted);white-space:nowrap}
+.revision-list{display:grid;gap:8px}
+.revision-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 12px;border:1px solid #2b3040;border-radius:10px;background:#11151e;min-width:0}
+.revision-item-main{min-width:0;flex:1}
+.revision-item-main a{display:block;color:var(--text);font-size:12px;font-weight:700;text-decoration:none;overflow-wrap:anywhere}
+.revision-item-main a:hover{color:var(--blue);text-decoration:underline}
+.revision-item-main small{display:block;color:var(--muted);font-size:10px;margin-top:4px;overflow-wrap:anywhere}
+.revision-actions{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.revision-actions button,.revision-add{border:1px solid var(--line);background:#202632;color:var(--text);border-radius:7px;padding:6px 9px;font-size:10px;font-weight:700}
+.revision-actions button:hover,.revision-add:hover{border-color:var(--accent);color:var(--accent)}
+.revision-empty{padding:18px;text-align:center;border:1px dashed #343b49;border-radius:9px;color:var(--muted);font-size:11px}
+.revision-more{margin:2px 0 0;color:var(--muted);font-size:10px;text-align:center}
+.revision-added,.revision-muted{font-size:10px;color:var(--muted)}
+.revision-added{color:var(--accent)}
+.revision-add{padding:5px 8px;white-space:nowrap}
+@media(max-width:700px){.revision-header{align-items:flex-start;flex-direction:column}.revision-card{padding:13px}.revision-toolbar{align-items:flex-start;flex-direction:column}.revision-item{align-items:flex-start;flex-direction:column}.revision-actions{justify-content:flex-start}}
