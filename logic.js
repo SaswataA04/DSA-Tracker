@@ -153,7 +153,8 @@ function getActivityStreaks() {
 }
 function renderActivityHeatmap() {
   const end=new Date();end.setHours(0,0,0,0);
-  const start=new Date(end);start.setDate(start.getDate()-364);start.setDate(start.getDate()-start.getDay());
+  const rangeStart=new Date(end);rangeStart.setDate(rangeStart.getDate()-364);
+  const start=new Date(rangeStart);start.setDate(start.getDate()-((start.getDay()+6)%7));
   $('activityMonthLabel').textContent=new Intl.DateTimeFormat(undefined,{month:'long',year:'numeric'}).format(activityMonth);
   $('activityNext').disabled=activityMonth.getFullYear()===end.getFullYear()&&activityMonth.getMonth()===end.getMonth();
   const prefix=`${activityMonth.getFullYear()}-${String(activityMonth.getMonth()+1).padStart(2,'0')}-`;
@@ -171,7 +172,7 @@ function renderActivityHeatmap() {
     for(let d=0;d<7;d++){
       const date=new Date(ws);date.setDate(ws.getDate()+d);
       const key=localDateKey(date),count=activityIdsFor(key).length;
-      if(date<=end)total+=count;
+      if(date>=rangeStart&&date<=end)total+=count;
       const level=count===0?0:count===1?1:count<=3?2:count<=5?3:4;
       const future=date>end;
       cells.push(`<button type="button" class="heat-cell heat-level-${level}" data-date="${key}" title="${count} problem${count===1?'':'s'} on ${prettyDate(date)}" aria-label="${count} problem${count===1?'':'s'} on ${prettyDate(date)}" ${future?'disabled aria-hidden="true"':''}></button>`);
@@ -180,7 +181,7 @@ function renderActivityHeatmap() {
   const labels=monthLabels.map(x=>`<span style="grid-column:${x.week+2}">${x.label}</span>`).join('');
   $('activityHeatmap').innerHTML=`<div class="heat-months" style="grid-template-columns:repeat(${weeks},12px)"><span></span>${labels}</div><div class="heat-grid-wrap"><div class="heat-weekdays"><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span><span>Sun</span></div><div class="heat-grid" style="grid-template-columns:repeat(${weeks},12px)">${cells.join('')}</div></div>`;
   $('activityTotal').textContent=`${total.toLocaleString()} problems completed in the last year`;
-  $('heatmapRange').textContent=`Last 365 days · ${prettyDate(start)} – ${prettyDate(end)}`;
+  $('heatmapRange').textContent=`Last 365 days · ${prettyDate(rangeStart)} – ${prettyDate(end)}`;
 }
 
 function storeDailyReviewHistory() {
