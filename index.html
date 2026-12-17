@@ -1228,11 +1228,15 @@ Peaks in Array|Hard
       item.type = 'button';
       item.innerHTML = '<span class="tool-item-icon" aria-hidden="true">'+icon+'</span><span class="tool-item-copy"><strong>'+label+'</strong><small>'+description+'</small></span><span class="tool-item-arrow" aria-hidden="true">›</span>';
       item.addEventListener('click', () => {
-        closeDrawer();
         if (id === 'interview-page') {
+          // Navigate before hiding the drawer so focus/aria-hidden changes
+          // cannot interfere with the interview transition.
           window.dispatchEvent(new CustomEvent('dsa:open-interview'));
+          closeDrawer();
+          document.getElementById('interviewBackBtn')?.focus({ preventScroll: true });
           return;
         }
+        closeDrawer();
         const dialog = dialogs.get(id);
         if (dialog && !dialog.open) dialog.showModal();
       });
@@ -1262,6 +1266,8 @@ Peaks in Array|Hard
     drawer.querySelector('.tools-close').focus();
   }
   function closeDrawer() {
+    const focusWasInside = drawer.contains(document.activeElement);
+    if (focusWasInside) document.getElementById('openToolsBtn')?.focus({ preventScroll: true });
     drawer.classList.remove('is-open');
     shade.classList.remove('is-visible');
     drawer.setAttribute('aria-hidden','true');
