@@ -128,10 +128,18 @@ function prettyDate(date = new Date()) {
 function storeActivityHistory() { localStorage.setItem(ACTIVITY_KEY, JSON.stringify(activityHistory)); }
 function activityIdsFor(dateKey) { const ids = activityHistory[dateKey]; return Array.isArray(ids) ? ids : []; }
 function recordProblemActivity(id, isCompleted) {
-  const key = localDateKey();
-  const ids = new Set(activityIdsFor(key));
-  if (isCompleted) ids.add(id); else ids.delete(id);
-  if (ids.size) activityHistory[key] = [...ids]; else delete activityHistory[key];
+  if (!isCompleted) {
+    for (const key of Object.keys(activityHistory)) {
+      const ids = activityIdsFor(key).filter(existingId => existingId !== id);
+      if (ids.length) activityHistory[key] = ids;
+      else delete activityHistory[key];
+    }
+  } else {
+    const key = localDateKey();
+    const ids = new Set(activityIdsFor(key));
+    ids.add(id);
+    activityHistory[key] = [...ids];
+  }
   storeActivityHistory();
 }
 function dateFromKey(key) { const [y,m,d] = key.split('-').map(Number); return new Date(y,m-1,d); }
@@ -179,7 +187,7 @@ function renderActivityHeatmap() {
     }
   }
   const labels=monthLabels.map(x=>`<span style="grid-column:${x.week+2}">${x.label}</span>`).join('');
-  $('activityHeatmap').innerHTML=`<div class="heat-months" style="grid-template-columns:repeat(${weeks},12px)"><span></span>${labels}</div><div class="heat-grid-wrap"><div class="heat-weekdays"><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span><span>Sun</span></div><div class="heat-grid" style="grid-template-columns:repeat(${weeks},12px)">${cells.join('')}</div></div>`;
+  $('activityHeatmap').innerHTML=`<div class="heat-months" style="grid-template-columns:31px repeat(${weeks},12px)"><span></span>${labels}</div><div class="heat-grid-wrap"><div class="heat-weekdays"><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span><span>Sun</span></div><div class="heat-grid" style="grid-template-columns:repeat(${weeks},12px)">${cells.join('')}</div></div>`;
   $('activityTotal').textContent=`${total.toLocaleString()} problems completed in the last year`;
   $('heatmapRange').textContent=`Last 365 days · ${prettyDate(rangeStart)} – ${prettyDate(end)}`;
 }
