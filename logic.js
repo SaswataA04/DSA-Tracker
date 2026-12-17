@@ -384,6 +384,7 @@ function toggleProblem(id) {
   renderPatterns();
   renderProblems();
   renderDailyReview();
+  renderActivityHeatmap();
   $('toast').textContent = completed.has(id) ? 'Added to your practiced pool' : 'Practice progress updated';
   $('toast').classList.add('show');
   setTimeout(() => $('toast').classList.remove('show'), 1300);
