@@ -67,6 +67,39 @@
   </div>
 </section>
 
+
+<section class="analytics-section" aria-labelledby="analyticsHeading">
+  <div class="analytics-section-head">
+    <div><div class="eyebrow">TURN PRACTICE INTO INSIGHT</div><h2 id="analyticsHeading">Your DSA analytics</h2><p>Understand your progress across all 820 curated problems.</p></div>
+    <span class="pill analytics-period">Live · This device</span>
+  </div>
+  <div class="analytics-overview">
+    <article class="analytics-metric"><span>Completion rate</span><strong id="analyticsCompletion">0%</strong><small id="analyticsSolved">0 of 820 problems solved</small></article>
+    <article class="analytics-metric"><span>Problems remaining</span><strong id="analyticsRemaining">820</strong><small>Keep chipping away</small></article>
+    <article class="analytics-metric"><span>Consistency · 30 days</span><strong id="analyticsConsistency">0%</strong><small id="analyticsActiveDays">0 active days</small></article>
+    <article class="analytics-metric"><span>Completed · 30 days</span><strong id="analyticsRecentSolved">0</strong><small>From recorded activity</small></article>
+  </div>
+  <div class="analytics-grid">
+    <article class="analytics-card">
+      <div class="analytics-card-head"><div><h3>Difficulty breakdown</h3><p>Completed problems by level</p></div><span class="analytics-card-icon">◈</span></div>
+      <div id="difficultyBreakdown" class="difficulty-breakdown"></div>
+    </article>
+    <article class="analytics-card">
+      <div class="analytics-card-head"><div><h3>Weekly activity</h3><p>Problems completed · last 8 weeks</p></div><span class="analytics-card-icon">↗</span></div>
+      <div id="weeklyTrend" class="trend-chart" aria-label="Weekly problem completion chart"></div>
+    </article>
+    <article class="analytics-card">
+      <div class="analytics-card-head"><div><h3>Monthly activity</h3><p>Problems completed · last 6 months</p></div><span class="analytics-card-icon">▥</span></div>
+      <div id="monthlyTrend" class="trend-chart monthly-trend" aria-label="Monthly problem completion chart"></div>
+    </article>
+    <article class="analytics-card">
+      <div class="analytics-card-head"><div><h3>Most progressed patterns</h3><p>Your strongest progress across the 41 patterns</p></div><span class="analytics-card-icon">⌘</span></div>
+      <div id="patternAnalytics" class="pattern-analytics"></div>
+    </article>
+  </div>
+  <p class="analytics-note">Activity trends begin when activity tracking is enabled on this device. Older completion checkmarks are included in totals, but cannot be assigned historical dates.</p>
+</section>
+
 <div class="section-title">
   <div><h2>Explore patterns</h2><p>Build intuition by grouping problems by the technique they use.</p></div>
   <span class="pill" id="patternCount">41 patterns</span>
