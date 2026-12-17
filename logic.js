@@ -110,6 +110,7 @@ let activeTab = 'all';
 function save() {
   localStorage.setItem(DONE_KEY, JSON.stringify([...completed]));
   renderStats();
+  renderAnalytics();
 }
 
 function localDateKey(date = new Date()) {
@@ -256,6 +257,87 @@ function renderStats() {
 
   $('patternStat').innerHTML = `${donePatterns.length} <span style="font-size:14px;color:#788194;font-weight:500">/ 41</span>`;
   $('patternBar').style.width = donePatterns.length / 41 * 100 + '%';
+}
+
+
+function renderAnalytics() {
+  const solved = problems.filter(problem => completed.has(problem.id)).length;
+  const remaining = Math.max(0, problems.length - solved);
+  const completionRate = Math.round(solved / Math.max(1, problems.length) * 100);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  let activeDays = 0;
+  let recentSolved = 0;
+  for (let offset = 0; offset < 30; offset++) {
+    const date = new Date(today);
+    date.setDate(today.getDate() - offset);
+    const count = activityIdsFor(localDateKey(date)).length;
+    if (count > 0) activeDays++;
+    recentSolved += count;
+  }
+
+  $('analyticsCompletion').textContent = `${completionRate}%`;
+  $('analyticsSolved').textContent = `${solved.toLocaleString()} of ${problems.length.toLocaleString()} problems solved`;
+  $('analyticsRemaining').textContent = remaining.toLocaleString();
+  $('analyticsConsistency').textContent = `${Math.round(activeDays / 30 * 100)}%`;
+  $('analyticsActiveDays').textContent = `${activeDays} of the last 30 days active`;
+  $('analyticsRecentSolved').textContent = recentSolved.toLocaleString();
+
+  const difficultyOrder = ['Easy', 'Medium', 'Hard'];
+  $('difficultyBreakdown').innerHTML = difficultyOrder.map(level => {
+    const total = problems.filter(problem => problem.difficulty === level).length;
+    const done = problems.filter(problem => problem.difficulty === level && completed.has(problem.id)).length;
+    const percent = total ? done / total * 100 : 0;
+    return `<div class="difficulty-row">
+      <div class="difficulty-label"><span class="${level.toLowerCase()}">${level}</span><strong>${done}<small> / ${total}</small></strong></div>
+      <div class="difficulty-track"><span class="difficulty-fill ${level.toLowerCase()}-fill" style="width:${percent}%"></span></div>
+      <small class="difficulty-percent">${Math.round(percent)}%</small>
+    </div>`;
+  }).join('');
+
+  const weekStart = new Date(today);
+  weekStart.setDate(today.getDate() - ((today.getDay() + 6) % 7));
+  const weekly = [];
+  for (let index = 7; index >= 0; index--) {
+    const start = new Date(weekStart);
+    start.setDate(weekStart.getDate() - index * 7);
+    let count = 0;
+    for (let day = 0; day < 7; day++) {
+      const date = new Date(start);
+      date.setDate(start.getDate() + day);
+      if (date <= today) count += activityIdsFor(localDateKey(date)).length;
+    }
+    weekly.push({ label: new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' }).format(start), count });
+  }
+  const weeklyMax = Math.max(1, ...weekly.map(item => item.count));
+  $('weeklyTrend').innerHTML = weekly.map(item => `<div class="trend-column" title="${item.count} completed from week of ${item.label}">
+    <strong>${item.count}</strong><div class="trend-track"><span style="height:${Math.max(3, item.count / weeklyMax * 100)}%"></span></div><small>${item.label}</small>
+  </div>`).join('');
+
+  const monthly = [];
+  for (let index = 5; index >= 0; index--) {
+    const date = new Date(today.getFullYear(), today.getMonth() - index, 1);
+    const prefix = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-`;
+    const count = Object.keys(activityHistory).filter(key => key.startsWith(prefix))
+      .reduce((sum, key) => sum + activityIdsFor(key).length, 0);
+    monthly.push({ label: new Intl.DateTimeFormat(undefined, { month: 'short' }).format(date), count });
+  }
+  const monthlyMax = Math.max(1, ...monthly.map(item => item.count));
+  $('monthlyTrend').innerHTML = monthly.map(item => `<div class="trend-column" title="${item.count} completed in ${item.label}">
+    <strong>${item.count}</strong><div class="trend-track"><span style="height:${Math.max(3, item.count / monthlyMax * 100)}%"></span></div><small>${item.label}</small>
+  </div>`).join('');
+
+  const rankedPatterns = patterns.map(pattern => {
+    const list = problems.filter(problem => problem.pattern === pattern[0]);
+    const done = list.filter(problem => completed.has(problem.id)).length;
+    return { name: pattern[0], done, total: list.length, percent: list.length ? done / list.length * 100 : 0 };
+  }).filter(item => item.done > 0)
+    .sort((a, b) => b.percent - a.percent || b.done - a.done || a.name.localeCompare(b.name))
+    .slice(0, 6);
+  $('patternAnalytics').innerHTML = rankedPatterns.length ? rankedPatterns.map(item => `<div class="pattern-analytics-row">
+    <div class="pattern-analytics-top"><span title="${item.name}">${item.name}</span><strong>${item.done}/${item.total}</strong></div>
+    <div class="pattern-analytics-track"><span style="width:${item.percent}%"></span></div>
+  </div>`).join('') : '<div class="analytics-empty">Mark your first problem as done to see pattern progress here.</div>';
 }
 
 function renderDailyReview() {
@@ -448,3 +530,4 @@ renderPatterns();
 renderProblems();
 renderDailyReview();
 renderActivityHeatmap();
+renderAnalytics();
