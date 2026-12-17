@@ -125,6 +125,15 @@
   </div>
 </section>
 
+<section class="backup-section" aria-labelledby="backupHeading">
+  <div class="backup-header"><div><div class="eyebrow">KEEP YOUR PROGRESS SAFE</div><h2 id="backupHeading">Progress backup &amp; restore</h2><p>Download a copy of your tracker data or restore it on this browser later.</p></div><span class="pill">Offline · Private</span></div>
+  <div class="backup-card">
+    <div class="backup-copy"><strong>Your progress belongs to you.</strong><span>Back up completed problems, activity, goals, revision schedules, journal notes, and focus sessions in one JSON file.</span><small>Keep the backup somewhere safe. It may contain your personal learning notes.</small></div>
+    <div class="backup-actions"><button class="btn primary" id="exportBackupBtn" type="button">↓ Export backup</button><button class="btn" id="chooseBackupBtn" type="button">↑ Choose backup</button><input id="backupFileInput" type="file" accept=".json,application/json" hidden><span id="backupFeedback" class="backup-feedback" aria-live="polite">No backup selected.</span></div>
+  </div>
+  <div class="backup-preview" id="backupPreview" hidden></div>
+</section>
+
 <section class="focus-section" aria-labelledby="focusHeading">
   <div class="focus-header"><div><div class="eyebrow">MAKE EVERY MINUTE COUNT</div><h2 id="focusHeading">Focus sessions</h2><p>Work in focused blocks, take intentional breaks, and keep a record of your effort.</p></div><span class="pill" id="focusStatus">Ready when you are</span></div>
   <div class="focus-card">
