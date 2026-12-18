@@ -55,8 +55,8 @@
       </div>
       <div id="fibControls" hidden>
         <label for="fibInput">Calculate Fibonacci(n)</label>
-        <input id="fibInput" type="number" min="2" max="15" value="8">
-        <small>Tabulation builds answers from the smallest subproblems.</small>
+        <input id="fibInput" type="number" min="2" max="9999" value="8">
+        <small>Enter any n from 2 to 9999. Uses BigInt for exact results; the latest 30 table cells are shown.</small>
       </div>
       <div class="setup-actions"><button id="randomBtn" class="secondary-btn" type="button">↻ Random input</button><button id="buildBtn" class="build-btn" type="button">Build visualization <span>→</span></button></div>
       <div class="complexity-note"><span class="panel-kicker">COMPLEXITY CHEAT SHEET</span><strong id="complexityTime">O(n²)</strong><span id="complexitySpace">Space: O(1)</span><p id="complexityHint">Repeated adjacent comparisons move the largest remaining value to the end.</p></div>
