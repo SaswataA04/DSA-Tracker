@@ -42,9 +42,9 @@ const patterns=[
 ["Segment Tree", "Support dynamic range queries and updates.", "Advanced"],
 ["Binary Indexed Tree (Fenwick Tree)", "Maintain prefix aggregates with updates.", "Advanced"]];
 const problems=[];
-// Parse the catalogue embedded in index.html. No fetch, CDN, or external data file is used.
+// Parse the separately maintained offline catalogue data loaded before this script.
 (function loadEmbeddedCatalogue(){
-  const catalog = document.getElementById('catalogData').textContent.trim().split(/\r?\n/);
+  const catalog = window.DSA_CATALOGUE_RAW.trim().split(/\r?\n/);
   let currentNum = 0;
   const positions = new Map();
   const specialSlugs = {
