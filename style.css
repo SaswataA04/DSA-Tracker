@@ -770,3 +770,10 @@ body.playbook-page-open{overflow:hidden}
 .playbook-footnote{margin:20px 0 0;color:#778599;font-size:9px;line-height:1.7}
 @media(max-width:850px){.playbook-layout{grid-template-columns:250px minmax(0,1fr)}.playbook-detail{padding:17px}.playbook-two-col{grid-template-columns:1fr}}
 @media(max-width:650px){.playbook-content{width:calc(100% - 24px);padding:24px 0 42px}.playbook-layout{grid-template-columns:1fr}.playbook-list-panel{position:static;max-height:310px}.playbook-detail-top h2{font-size:23px}.playbook-toolbar{align-items:flex-start;flex-direction:column}.playbook-related-list{grid-template-columns:1fr}.playbook-topbar{height:58px;padding:0 12px}.playbook-topbar .interview-local-badge{display:none}}
+
+.playbook-code-heading{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.playbook-code-actions{display:flex;align-items:center;gap:8px}
+.playbook-language-tabs{display:flex;gap:3px;padding:3px;border:1px solid #354154;border-radius:7px;background:#111a27}
+.playbook-language-tabs button{padding:5px 9px;border:0;border-radius:5px;background:transparent;color:#93a0b3;font-size:8px;font-weight:800}
+.playbook-language-tabs button.is-active{background:#302b50;color:#d1c8ff}
+@media(max-width:460px){.playbook-code-heading{align-items:flex-start;flex-direction:column}.playbook-code-actions{width:100%;justify-content:space-between}}
