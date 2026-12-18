@@ -152,7 +152,6 @@ function toggleDailyReview(id) {
 }
 
 function renderPatterns() {
-  const query = $('searchInput').value.toLowerCase();
   const level = $('levelFilter').value;
   const progress = $('progressFilter').value;
   const list = patterns.map((pattern, index) => ({
@@ -161,7 +160,6 @@ function renderPatterns() {
     qs: problems.filter(problem => problem.pattern === pattern[0]),
     done: problems.filter(problem => problem.pattern === pattern[0] && completed.has(problem.id)).length
   })).filter(({ p, qs, done }) =>
-    (!query || p[0].toLowerCase().includes(query) || p[1].toLowerCase().includes(query) || qs.some(problem => problem.name.toLowerCase().includes(query))) &&
     (level === 'all' || p[2] === level) &&
     (activeTab === 'all' || activeTab === p[2] || (activeTab === 'done' && qs.length > 0 && done === qs.length)) &&
     (progress === 'all' ||
