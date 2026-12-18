@@ -1260,6 +1260,7 @@ Peaks in Array|Hard
       ['analytics-section','DSA analytics','◫','Completion and performance insights'],
       ['skill-gap-page','Skill gap analyzer','⌁','Find weak patterns and your next best problems'],
       ['pattern-playbook-page','DSA pattern playbook','▤','Learn recognition cues, approaches, and complexity'],
+      ['complexity-analyzer-page','Complexity analyzer','⌁','Inspect code structure and estimate Big-O'],
       ['goal-section','Weekly study goal','◎','Set and track your weekly target'],
       ['mastery-section','Mastery tracker','◆','Track confidence across problems']
     ]},
@@ -1299,6 +1300,11 @@ Peaks in Array|Hard
       item.type = 'button';
       item.innerHTML = '<span class="tool-item-icon" aria-hidden="true">'+icon+'</span><span class="tool-item-copy"><strong>'+label+'</strong><small>'+description+'</small></span><span class="tool-item-arrow" aria-hidden="true">›</span>';
       item.addEventListener('click', () => {
+        if (id === 'complexity-analyzer-page') {
+          closeDrawer();
+          window.location.href = 'complexity-analyzer.html';
+          return;
+        }
         if (id === 'interview-page') {
           // Return focus while the main shell is still visible, then switch
           // views and move focus into the interview page.
