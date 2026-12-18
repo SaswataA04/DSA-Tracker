@@ -36,9 +36,13 @@ function analyzeBraced(source,tokens,language) {
       let j=i+1,header='';
       if(tokens[j]?.value==='('){let depth=0;for(;j<tokens.length;j++){header+=tokens[j].value;if(tokens[j].value==='(')depth++;if(tokens[j].value===')'&&--depth===0){j++;break;}}}
       else {for(;j<tokens.length&&tokens[j].value!=='{'&&tokens[j].line<=tokens[i].line+2;j++)header+=tokens[j].value+' ';}
-      const kind=loopKind(header,language); let end=j;
+      let kind=loopKind(header,language); let end=j;
       while(end<tokens.length&&tokens[end].value!== '{'&&tokens[end].value!==';'&&tokens[end].line<=tokens[i].line+2)end++;
       if(tokens[end]?.value==='{')end=matching.get(end)??end;
+      if(tokens[i].value==='while'&&kind.rank==='unknown'){
+        const bodyText=tokens.slice(j+1,end).map(t=>t.value).join(' ');
+        if(/(?:left|right|lo|hi|low|high)\\s*=\\s*mid\\s*[+-]\\s*1/.test(bodyText))kind={rank:'log',label:'O(log n)',detail:'The loop updates search bounds around a midpoint, consistent with binary-search-style halving.'};
+      }
       const nesting=loops.filter(loop=>i>loop.start&&i<loop.end).length;
       loops.push({start:i,end,line:tokens[i].line,kind});
       findings.push({line:tokens[i].line,title:(tokens[i].value==='for'?'For':'While')+' loop · '+kind.label,detail:kind.detail});
