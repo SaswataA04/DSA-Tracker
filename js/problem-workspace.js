@@ -15,10 +15,8 @@ function renderMasteryTracker() {
 }
 
 function renderProblems() {
-  const query = $('searchInput').value.toLowerCase();
   const list = problems.filter(problem =>
-    (!selectedPattern || problem.pattern === selectedPattern) &&
-    (!query || problem.name.toLowerCase().includes(query) || problem.pattern.toLowerCase().includes(query))
+    !selectedPattern || problem.pattern === selectedPattern
   );
   $('problemTitle').textContent = selectedPattern || 'Start with the essentials';
   $('problemSubtitle').textContent = selectedPattern
@@ -82,7 +80,6 @@ $('problemNotesForm').addEventListener('submit', event => {
 $('problemNotesDialog').addEventListener('click', event => {
   if (event.target === $('problemNotesDialog')) closeProblemNotes();
 });
-$('searchInput').addEventListener('input', () => { renderPatterns(); renderProblems(); });
 $('levelFilter').addEventListener('change', renderPatterns);
 $('progressFilter').addEventListener('change', renderPatterns);
 $('tabs').addEventListener('click', event => {
@@ -147,12 +144,7 @@ $('resetBtn').onclick = () => {
   }
 };
 document.addEventListener('keydown', event => {
-  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
-    event.preventDefault();
-    $('searchInput').focus();
-  }
   if (event.key === 'Escape') {
-    $('searchInput').value = '';
     selectedPattern = '';
     renderPatterns();
     renderProblems();
