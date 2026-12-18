@@ -320,6 +320,28 @@
 
 </main>
 
+  <main id="patternPlaybookPage" class="playbook-page" hidden aria-labelledby="playbookTitle">
+  <header class="interview-topbar playbook-topbar">
+    <button class="interview-back-btn" id="playbookBackBtn" type="button">← Back to tracker</button>
+    <div class="interview-brand"><span class="interview-brand-mark">DS</span><span>DSA PATTERN PLAYBOOK</span></div>
+    <span class="interview-local-badge">41 PATTERNS · OFFLINE</span>
+  </header>
+  <div class="playbook-content">
+    <section class="playbook-hero">
+      <span class="eyebrow">UNDERSTAND THE WHY, NOT JUST THE CODE</span>
+      <h1 id="playbookTitle">Recognize the pattern.<br><span>Own the approach.</span></h1>
+      <p>A practical field guide to all 41 patterns in your sheet. Learn the signals, build the approach, study the complexity, and jump into related problems.</p>
+      <div class="playbook-search-wrap"><span aria-hidden="true">⌕</span><input id="playbookSearch" type="search" placeholder="Search patterns, concepts, or keywords…" autocomplete="off"><kbd>/</kbd></div>
+      <div class="playbook-toolbar"><div id="playbookCount" aria-live="polite">41 patterns</div><div class="playbook-filters" role="group" aria-label="Filter by level"><button type="button" class="is-active" data-playbook-filter="All">All levels</button><button type="button" data-playbook-filter="Beginner">Beginner</button><button type="button" data-playbook-filter="Intermediate">Intermediate</button><button type="button" data-playbook-filter="Advanced">Advanced</button></div></div>
+    </section>
+    <div class="playbook-layout">
+      <aside class="playbook-list-panel"><div class="playbook-list-heading"><strong>THE PATTERN LIBRARY</strong><span>SELECT TO EXPLORE</span></div><div id="playbookPatternList" class="playbook-pattern-list"></div><div id="playbookNoResults" class="playbook-no-results" hidden>No patterns match that search. Try another keyword.</div></aside>
+      <section id="playbookDetail" class="playbook-detail" aria-live="polite"></section>
+    </div>
+    <p class="playbook-footnote">Complexities are typical targets, not guarantees; the exact bound depends on the operation and constraints. Templates are starting points—adapt them to the problem's invariants and edge cases.</p>
+  </div>
+</main>
+
   <main id="skillGapPage" class="skill-gap-page" hidden aria-labelledby="skillGapTitle">
     <header class="interview-topbar skill-gap-topbar">
       <button class="interview-back-btn" id="skillGapBackBtn" type="button">← Back to tracker</button>
@@ -1237,6 +1259,7 @@ Peaks in Array|Hard
       ['activity-section','Activity heatmap','▦','Your consistency and streak history'],
       ['analytics-section','DSA analytics','◫','Completion and performance insights'],
       ['skill-gap-page','Skill gap analyzer','⌁','Find weak patterns and your next best problems'],
+      ['pattern-playbook-page','DSA pattern playbook','▤','Learn recognition cues, approaches, and complexity'],
       ['goal-section','Weekly study goal','◎','Set and track your weekly target'],
       ['mastery-section','Mastery tracker','◆','Track confidence across problems']
     ]},
@@ -1290,14 +1313,19 @@ Peaks in Array|Hard
           document.getElementById('skillGapBackBtn')?.focus({ preventScroll: true });
           return;
         }
+        if (id === 'pattern-playbook-page') {
+          closeDrawer();
+          window.dispatchEvent(new CustomEvent('dsa:open-pattern-playbook'));
+          document.getElementById('playbookBackBtn')?.focus({ preventScroll: true });
+          return;
+        }
         closeDrawer();
         const dialog = dialogs.get(id);
         if (dialog && !dialog.open) dialog.showModal();
       });
       section.append(item);
-      // The interview page is a standalone full-screen route, not a drawer
-      // dialog. Its class name matches the drawer item's ID, so exclude it.
-      const original = ['interview-page','skill-gap-page'].includes(id) ? null : document.querySelector('.'+id);
+      // Standalone full-screen routes must not be moved into drawer dialogs.
+      const original = ['interview-page','skill-gap-page','pattern-playbook-page'].includes(id) ? null : document.querySelector('.'+id);
       if (original) {
         const dialog = document.createElement('dialog');
         dialog.className = 'feature-dialog';
