@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0d12">
+<title>Algorithm Simulator — DSA Tracker</title>
+<link rel="stylesheet" href="algorithm-simulator.css">
+<script src="algorithm-simulator.js" defer></script>
+</head>
+<body>
+<main class="sim-shell">
+  <header class="sim-topbar">
+    <a class="back-link" href="index.html">← Back to tracker</a>
+    <div class="brand"><span class="brand-mark">DS</span><span>ALGORITHM SIMULATOR</span></div>
+    <span class="local-pill">● Runs locally</span>
+  </header>
+
+  <section class="sim-hero">
+    <span class="eyebrow">MAKE EVERY OPERATION VISIBLE</span>
+    <h1>Watch algorithms <span>think.</span></h1>
+    <p>Choose an algorithm, inspect its state one operation at a time, and connect the visual trace to the underlying idea and complexity.</p>
+  </section>
+
+  <section class="sim-workspace">
+    <aside class="control-panel">
+      <div class="panel-kicker">01 / CONFIGURE</div>
+      <h2>Choose a playground</h2>
+      <label for="algorithmSelect">Algorithm</label>
+      <select id="algorithmSelect">
+        <optgroup label="Sorting"><option value="bubble">Bubble sort</option><option value="selection">Selection sort</option><option value="insertion">Insertion sort</option></optgroup>
+        <optgroup label="Searching"><option value="binary">Binary search</option></optgroup>
+        <optgroup label="Array patterns"><option value="twoPointers">Two pointers · pair sum</option><option value="sliding">Sliding window · max sum</option></optgroup>
+        <optgroup label="Graphs"><option value="bfs">Breadth-first search (BFS)</option><option value="dfs">Depth-first search (DFS)</option></optgroup>
+        <optgroup label="Dynamic programming"><option value="fibonacci">Fibonacci · tabulation</option></optgroup>
+      </select>
+      <div id="arrayControls">
+        <label for="arrayInput">Input array</label>
+        <input id="arrayInput" type="text" value="8, 3, 6, 2, 7, 4" autocomplete="off" spellcheck="false">
+        <small>Comma-separated integers · up to 18 values</small>
+      </div>
+      <div id="targetControls" hidden>
+        <label for="targetInput">Search / pair target</label>
+        <input id="targetInput" type="number" value="10">
+        <small id="targetHelp">Binary search expects a sorted array.</small>
+      </div>
+      <div id="windowControls" hidden>
+        <label for="windowInput">Window size (k)</label>
+        <input id="windowInput" type="number" min="1" max="18" value="3">
+      </div>
+      <div id="graphControls" hidden>
+        <label for="graphPreset">Graph example</label>
+        <select id="graphPreset"><option value="tree">Tree-like graph</option><option value="cycle">Graph with a cycle</option></select>
+        <small>Start node: A · Neighbours are visited alphabetically.</small>
+      </div>
+      <div id="fibControls" hidden>
+        <label for="fibInput">Calculate Fibonacci(n)</label>
+        <input id="fibInput" type="number" min="2" max="9999" value="8">
+        <small>Enter any n from 2 to 9999. Uses BigInt for exact results; the latest 30 table cells are shown.</small>
+      </div>
+      <div class="setup-actions"><button id="randomBtn" class="secondary-btn" type="button">↻ Random input</button><button id="buildBtn" class="build-btn" type="button">Build visualization <span>→</span></button></div>
+      <div class="complexity-note"><span class="panel-kicker">COMPLEXITY CHEAT SHEET</span><strong id="complexityTime">O(n²)</strong><span id="complexitySpace">Space: O(1)</span><p id="complexityHint">Repeated adjacent comparisons move the largest remaining value to the end.</p></div>
+    </aside>
+
+    <section class="visual-panel">
+      <div class="visual-heading"><div><span class="panel-kicker">02 / LIVE STATE</span><h2 id="visualTitle">Bubble sort</h2><p id="visualSubtitle">Compare neighbours and swap when they are out of order.</p></div><span class="step-pill" id="stepCounter">Step 0 / 0</span></div>
+      <div class="legend" id="legend"><span><i class="legend-current"></i> Comparing</span><span><i class="legend-swap"></i> Swapping</span><span><i class="legend-sorted"></i> Finalized</span></div>
+      <div id="visualization" class="visualization" aria-live="polite"><div class="empty-state"><strong>Your algorithm is waiting.</strong><span>Choose an example and build the visualization to begin.</span></div></div>
+      <div class="step-description"><span class="panel-kicker">WHAT IS HAPPENING?</span><p id="stepDescription">Each step will explain the operation and the reason behind it.</p></div>
+      <div class="playback">
+        <div class="playback-buttons"><button id="resetBtn" type="button" aria-label="Reset">↺</button><button id="previousBtn" type="button" aria-label="Previous step">←</button><button id="playBtn" class="play-btn" type="button">▶ Play</button><button id="nextBtn" type="button" aria-label="Next step">→</button></div>
+        <label class="speed-control">Speed <select id="speedSelect"><option value="1200">0.5×</option><option value="650" selected>1×</option><option value="300">2×</option><option value="100">4×</option></select></label>
+      </div>
+      <input id="stepSlider" class="step-slider" type="range" min="0" max="0" value="0" aria-label="Visualization step">
+    </section>
+  </section>
+
+  <section class="learning-grid">
+    <article class="learning-card"><span class="panel-kicker">03 / ALGORITHM IDEA</span><h2>Understand the invariant</h2><p id="algorithmIdea">Bubble sort repeatedly compares adjacent elements. After each complete pass, the largest unsorted value is in its final position.</p><div id="invariantText" class="invariant">Invariant: the finalized suffix is always sorted.</div></article>
+    <article class="learning-card"><span class="panel-kicker">04 / EXECUTION COUNTERS</span><h2>Operations so far</h2><div class="counter-grid"><div><strong id="comparisonCount">0</strong><span>Comparisons</span></div><div><strong id="swapCount">0</strong><span>Swaps / writes</span></div><div><strong id="visitCount">0</strong><span>Visits</span></div></div><p class="counter-note">Counters reflect the visible step, not the entire run.</p></article>
+  </section>
+  <footer>DSA TRACKER <span>Understand the state transition, not just the final answer.</span></footer>
+</main>
+</body>
+</html>
