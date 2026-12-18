@@ -1,0 +1,61 @@
+/* Per-problem mastery tracking */
+.mastery-section{margin:28px 0 30px}
+.mastery-header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:13px}
+.mastery-header h2{font-size:20px;letter-spacing:-.55px;margin:6px 0 3px}
+.mastery-header p{font-size:12px;color:var(--muted);margin:0}
+.mastery-header>.pill{font-size:10px;white-space:nowrap}
+.mastery-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:15px}
+.mastery-stat{padding:13px;border:1px solid var(--line);border-radius:10px;background:#11151e;display:grid;gap:5px}
+.mastery-stat>span{font-size:11px;color:var(--muted)}
+.mastery-stat>strong{font-size:25px;letter-spacing:-1px}
+.mastery-stat>small{font-size:10px;color:var(--muted)}
+.mastery-learning>strong,.mastery-chip.mastery-learning{color:#e6b76f}
+.mastery-comfortable>strong,.mastery-chip.mastery-comfortable{color:#8cb9e8}
+.mastery-mastered>strong,.mastery-chip.mastery-mastered{color:#8ed0a7}
+.mastery-review-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 9px}
+.mastery-review-head>div{display:grid;gap:3px}
+.mastery-review-head strong{font-size:12px}
+.mastery-review-head span{font-size:10px;color:var(--muted)}
+.mastery-review-head select,.mastery-select{background:#171d28;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:6px 7px;font:inherit;font-size:10px;max-width:140px}
+.mastery-review-list{display:grid;gap:7px}
+.mastery-review-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 13px;border:1px solid var(--line);border-radius:9px;background:#11151e}
+.mastery-review-item>div{min-width:0}
+.mastery-review-item a{font-size:11px;font-weight:700;color:var(--text);text-decoration:none}
+.mastery-review-item small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.mastery-chip{font-size:10px;padding:4px 7px;border:1px solid var(--line);border-radius:20px;white-space:nowrap}
+.mastery-empty{padding:15px;border:1px dashed #343b49;border-radius:9px;color:var(--muted);font-size:11px;text-align:center}
+.mastery-more{font-size:10px;color:var(--muted);margin:2px 0}
+.mastery-select.mastery-learning{border-color:#80643d;color:#e6b76f}
+.mastery-select.mastery-comfortable{border-color:#496d91;color:#8cb9e8}
+.mastery-select.mastery-mastered{border-color:#47795a;color:#8ed0a7}
+@media(max-width:600px){.mastery-overview{gap:6px}.mastery-stat{padding:10px}.mastery-stat>strong{font-size:21px}.mastery-header{align-items:flex-start;flex-direction:column}}
+
+/* Daily challenge */
+.daily-challenge-section{margin:25px 0 30px}
+.daily-challenge-header{display:flex;align-items:flex-end;justify-content:space-between;gap:15px;margin-bottom:13px}
+.daily-challenge-header h2{font-size:20px;letter-spacing:-.55px;margin:6px 0 3px}
+.daily-challenge-header p{font-size:12px;color:var(--muted);margin:0}
+.daily-challenge-header>.pill{font-size:10px;white-space:nowrap}
+.daily-challenge-card{display:flex;align-items:center;justify-content:space-between;gap:22px;padding:21px;border:1px solid var(--line);border-radius:13px;background:linear-gradient(125deg,#171e2b,#11151e 70%)}
+.daily-challenge-copy{min-width:0}
+.daily-challenge-kicker{font-size:9px;letter-spacing:1.4px;color:var(--accent);font-weight:800}
+.daily-challenge-copy h3{font-size:21px;letter-spacing:-.55px;margin:8px 0}
+.daily-challenge-tags{display:flex;align-items:center;gap:9px;font-size:11px;color:var(--muted)}
+.daily-challenge-copy p{font-size:11px;color:var(--muted);line-height:1.6;margin:10px 0 0}
+.daily-challenge-actions{display:flex;flex-direction:column;gap:8px;flex-shrink:0}
+.daily-challenge-actions a{text-decoration:none;text-align:center}
+.daily-challenge-actions button{white-space:nowrap}
+.daily-challenge-history{margin-top:15px}
+.daily-challenge-history>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.daily-challenge-history>div:first-child strong{font-size:12px}
+.daily-challenge-history>div:first-child span{font-size:10px;color:var(--muted)}
+#dailyChallengeHistory{display:grid;gap:6px}
+.daily-history-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:#11151e}
+.daily-history-item>span:first-child{min-width:0}
+.daily-history-item strong{display:block;font-size:10px}
+.daily-history-item small{display:block;font-size:10px;color:var(--muted);margin-top:3px}
+.daily-history-status{font-size:10px;color:var(--muted);white-space:nowrap}
+.daily-history-empty{padding:13px;border:1px dashed #343b49;border-radius:8px;text-align:center;color:var(--muted);font-size:10px}
+@media(max-width:650px){.daily-challenge-header{align-items:flex-start;flex-direction:column}.daily-challenge-card{align-items:stretch;flex-direction:column}.daily-challenge-actions{flex-direction:row;flex-wrap:wrap}.daily-challenge-actions>*{flex:1}}
+
+
