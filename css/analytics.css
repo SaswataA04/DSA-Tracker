@@ -1,0 +1,46 @@
+/* DSA analytics dashboard */
+.analytics-section{margin:30px 0 34px}
+.analytics-section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:15px}
+.analytics-section-head h2{font-size:20px;letter-spacing:-.55px;margin:6px 0 3px}
+.analytics-section-head p{font-size:12px;color:var(--muted);margin:0}
+.analytics-period{font-size:10px;white-space:nowrap}
+.analytics-overview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.analytics-metric{min-width:0;padding:14px 16px;background:linear-gradient(145deg,#151923,#10131a);border:1px solid var(--line);border-radius:12px}
+.analytics-metric span,.analytics-metric small{display:block;color:var(--muted);font-size:11px}
+.analytics-metric strong{display:block;font-size:25px;letter-spacing:-.8px;margin:5px 0 1px}
+.analytics-metric small{font-size:10px}
+.analytics-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.analytics-card{min-width:0;padding:16px 17px;border:1px solid var(--line);border-radius:13px;background:#10131a}
+.analytics-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:17px}
+.analytics-card-head h3{font-size:13px;margin:0 0 3px}
+.analytics-card-head p{font-size:10px;color:var(--muted);margin:0}
+.analytics-card-icon{display:grid;place-items:center;width:29px;height:29px;border-radius:8px;background:#202a20;color:var(--accent);font-size:15px;flex-shrink:0}
+.difficulty-breakdown{display:grid;gap:15px}
+.difficulty-row{display:grid;grid-template-columns:100px minmax(0,1fr) 34px;align-items:center;gap:10px}
+.difficulty-label{display:flex;justify-content:space-between;align-items:center;gap:7px;font-size:11px;font-weight:700}
+.difficulty-label strong{color:var(--text);font-size:11px}
+.difficulty-label strong small{color:var(--muted);font-weight:500}
+.difficulty-track,.pattern-analytics-track{height:7px;border-radius:10px;background:#272d39;overflow:hidden}
+.difficulty-fill,.pattern-analytics-track span{display:block;height:100%;border-radius:10px;background:var(--accent)}
+.difficulty-fill.medium-fill{background:var(--orange)}
+.difficulty-fill.hard-fill{background:var(--red)}
+.difficulty-percent{text-align:right;color:var(--muted);font-size:10px}
+.trend-chart{height:155px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));align-items:end;gap:8px;padding-top:4px}
+.trend-column{height:100%;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px}
+.trend-column strong{font-size:10px;color:#cbd2df;font-weight:650}
+.trend-track{height:104px;width:min(100%,25px);display:flex;align-items:flex-end;overflow:hidden;border-radius:5px 5px 2px 2px;background:#202632}
+.trend-track span{display:block;width:100%;min-height:3px;border-radius:5px 5px 0 0;background:var(--accent)}
+.trend-column small{font-size:9px;color:var(--muted);white-space:nowrap}
+.monthly-trend{grid-template-columns:repeat(6,minmax(0,1fr))}
+.pattern-analytics{display:grid;gap:13px}
+.pattern-analytics-row{min-width:0}
+.pattern-analytics-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px;font-size:10px}
+.pattern-analytics-top span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#dce1eb}
+.pattern-analytics-top strong{white-space:nowrap;color:var(--muted);font-size:10px}
+.pattern-analytics-track{height:6px}
+.pattern-analytics-track span{background:var(--purple)}
+.analytics-empty{padding:18px 8px;text-align:center;color:var(--muted);font-size:11px;border:1px dashed #343b49;border-radius:9px}
+.analytics-note{margin:10px 2px 0;color:#778194;font-size:10px}
+@media(max-width:900px){.analytics-overview{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.analytics-section-head{align-items:flex-start;flex-direction:column}.analytics-grid{grid-template-columns:1fr}.analytics-card{padding:14px}.difficulty-row{grid-template-columns:88px minmax(0,1fr) 32px}.trend-chart{gap:5px}.trend-column small{font-size:8px}}
+
