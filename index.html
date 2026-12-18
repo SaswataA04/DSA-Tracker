@@ -1261,6 +1261,7 @@ Peaks in Array|Hard
       ['skill-gap-page','Skill gap analyzer','⌁','Find weak patterns and your next best problems'],
       ['pattern-playbook-page','DSA pattern playbook','▤','Learn recognition cues, approaches, and complexity'],
       ['complexity-analyzer-page','Complexity analyzer','⌁','Inspect code structure and estimate Big-O'],
+      ['algorithm-simulator-page','Algorithm simulator','⏵','Step through sorting, searching, pointers, graphs, and DP'],
       ['goal-section','Weekly study goal','◎','Set and track your weekly target'],
       ['mastery-section','Mastery tracker','◆','Track confidence across problems']
     ]},
@@ -1303,6 +1304,11 @@ Peaks in Array|Hard
         if (id === 'complexity-analyzer-page') {
           closeDrawer();
           window.location.href = 'complexity-analyzer.html';
+          return;
+        }
+        if (id === 'algorithm-simulator-page') {
+          closeDrawer();
+          window.location.href = 'algorithm-simulator.html';
           return;
         }
         if (id === 'interview-page') {
