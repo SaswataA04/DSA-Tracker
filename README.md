@@ -12,12 +12,23 @@ python -m http.server 5500
 
 Open http://localhost:5500 in your browser.
 
+## Validate the project
+
+The repository includes a zero-dependency integrity check using Node.js built-ins.
+
+```powershell
+node scripts/validate-project.mjs
+```
+
+The validator checks local asset references in the main page, the application script dependency order, catalogue structure (41 patterns and 820 problems), and JavaScript syntax across the repository. It does not replace browser-based functional testing.
+
 ## Project structure
 
 - `index.html` — main application shell and semantic page markup.
 - `data/catalogue-data.js` — offline source data for the 820-problem catalogue.
 - `css/` — ordered, feature-focused stylesheets.
 - `js/` — ordered, feature-focused application scripts.
+- `scripts/validate-project.mjs` — local project integrity checks.
 - `complexity-analyzer.*` — standalone complexity analysis tool.
 - `algorithm-simulator.*` — standalone algorithm visualization tool.
 
@@ -55,4 +66,4 @@ The main page loads the catalogue data first, then classic scripts in dependency
 - `js/mock-interview.js` — mock interview and final initialization.
 - `js/tools-drawer.js` — tools drawer construction, navigation, and feature-dialog wiring.
 
-Keep feature changes scoped, preserve existing storage keys, and test the main page plus standalone tools after UI or state changes. Keep `data/catalogue-data.js` as the single source of truth for problem rows; update it without changing the `@@pattern|name|difficulty` format unless the parser is updated too.
+Keep feature changes scoped, preserve existing storage keys, and test the main page plus standalone tools after UI or state changes. Keep `data/catalogue-data.js` as the single source of truth for problem rows; update it without changing the `@@pattern|name` header and `problem|difficulty` row format unless the parser is updated too.
