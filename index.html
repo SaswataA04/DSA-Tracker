@@ -316,6 +316,51 @@
     <p>Your interview is still running. End and save this session before returning to your tracker, or continue where you left off.</p>
     <div class="interview-exit-actions"><button id="interviewContinueBtn" type="button">Continue interview</button><button id="interviewEndAndExitBtn" type="button">End interview &amp; go back</button></div>
   </dialog>
+
+  <main id="skillGapPage" class="skill-gap-page" hidden aria-labelledby="skillGapTitle">
+    <header class="interview-topbar skill-gap-topbar">
+      <button class="interview-back-btn" id="skillGapBackBtn" type="button">← Back to tracker</button>
+      <div class="interview-brand"><span class="interview-brand-mark">DS</span><span>SKILL GAP ANALYZER</span></div>
+      <span class="interview-local-badge">● Live · This device</span>
+    </header>
+    <div class="skill-gap-content">
+      <section class="skill-gap-hero">
+        <span class="eyebrow">PRACTICE WITH PURPOSE</span>
+        <h1 id="skillGapTitle">Find your gaps.<br><span>Close them.</span></h1>
+        <p>Your progress, mastery ratings, and problem catalogue come together to show where your next hour of DSA practice will matter most.</p>
+        <div class="skill-gap-hero-note">Analysis updates automatically when you mark problems solved or change a mastery rating.</div>
+      </section>
+      <section class="skill-gap-score-grid" aria-label="Readiness overview">
+        <article class="skill-gap-score-card skill-gap-score-primary">
+          <span>DSA readiness index</span><strong id="gapReadinessScore">0<small>/100</small></strong>
+          <div class="skill-gap-score-track"><span id="gapReadinessBar"></span></div>
+          <small id="gapReadinessCaption">Your baseline starts here.</small>
+        </article>
+        <article class="skill-gap-score-card"><span>Problems solved</span><strong id="gapSolvedCount">0 / 820</strong><small id="gapSolvedCaption">0% catalogue completion</small></article>
+        <article class="skill-gap-score-card"><span>Patterns with progress</span><strong id="gapPatternsStarted">0 / 41</strong><small id="gapPatternsCaption">Build breadth across the roadmap.</small></article>
+        <article class="skill-gap-score-card"><span>Mastery coverage</span><strong id="gapMasteryCoverage">0%</strong><small id="gapMasteryCaption">Rate problems to measure confidence.</small></article>
+      </section>
+      <section class="skill-gap-section">
+        <div class="skill-gap-section-heading"><div><span class="eyebrow">WHERE TO FOCUS</span><h2>Your pattern map</h2><p>Patterns are ranked by unfinished work and the mastery signals you have recorded.</p></div><span class="pill" id="gapPatternCount">41 patterns</span></div>
+        <div id="gapPatternList" class="skill-gap-pattern-list" aria-live="polite"></div>
+      </section>
+      <section class="skill-gap-two-col">
+        <article class="skill-gap-panel">
+          <div class="skill-gap-section-heading"><div><span class="eyebrow">DIFFICULTY CHECK</span><h2>Where difficulty bites</h2><p>Completion rate within each level.</p></div></div>
+          <div id="gapDifficultyList" class="skill-gap-difficulty-list"></div>
+        </article>
+        <article class="skill-gap-panel">
+          <div class="skill-gap-section-heading"><div><span class="eyebrow">YOUR NEXT MOVES</span><h2>Suggested study plan</h2><p>Small, concrete steps based on your current data.</p></div></div>
+          <div id="gapStudyPlan" class="skill-gap-study-plan"></div>
+        </article>
+      </section>
+      <section class="skill-gap-section">
+        <div class="skill-gap-section-heading"><div><span class="eyebrow">TURN INSIGHT INTO PRACTICE</span><h2>Recommended next problems</h2><p>Unsolved problems from your highest-priority patterns. Open one and give it a focused attempt.</p></div><span class="pill" id="gapRecommendationCount">0 suggestions</span></div>
+        <div id="gapRecommendations" class="skill-gap-recommendations"></div>
+      </section>
+      <p class="skill-gap-footnote">The readiness index is a progress indicator, not an interview or placement prediction. It weighs catalogue completion (45%), pattern breadth (20%), recorded mastery (20%), and difficulty exposure (15%). All analysis stays in this browser.</p>
+    </div>
+  </main>
 </main>
 
 <script type="text/plain" id="catalogData">
@@ -1189,6 +1234,7 @@ Peaks in Array|Hard
     { title: 'Progress & insights', items: [
       ['activity-section','Activity heatmap','▦','Your consistency and streak history'],
       ['analytics-section','DSA analytics','◫','Completion and performance insights'],
+      ['skill-gap-page','Skill gap analyzer','⌁','Find weak patterns and your next best problems'],
       ['goal-section','Weekly study goal','◎','Set and track your weekly target'],
       ['mastery-section','Mastery tracker','◆','Track confidence across problems']
     ]},
@@ -1236,6 +1282,12 @@ Peaks in Array|Hard
           document.getElementById('interviewBackBtn')?.focus({ preventScroll: true });
           return;
         }
+        if (id === 'skill-gap-page') {
+          closeDrawer();
+          window.dispatchEvent(new CustomEvent('dsa:open-skill-gap'));
+          document.getElementById('skillGapBackBtn')?.focus({ preventScroll: true });
+          return;
+        }
         closeDrawer();
         const dialog = dialogs.get(id);
         if (dialog && !dialog.open) dialog.showModal();
@@ -1243,7 +1295,7 @@ Peaks in Array|Hard
       section.append(item);
       // The interview page is a standalone full-screen route, not a drawer
       // dialog. Its class name matches the drawer item's ID, so exclude it.
-      const original = id === 'interview-page' ? null : document.querySelector('.'+id);
+      const original = ['interview-page','skill-gap-page'].includes(id) ? null : document.querySelector('.'+id);
       if (original) {
         const dialog = document.createElement('dialog');
         dialog.className = 'feature-dialog';
