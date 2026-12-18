@@ -41,7 +41,7 @@ function analyzeBraced(source,tokens,language) {
       if(tokens[end]?.value==='{')end=matching.get(end)??end;
       if(tokens[i].value==='while'&&kind.rank==='unknown'){
         const bodyText=tokens.slice(j+1,end).map(t=>t.value).join(' ');
-        if(/(?:left|right|lo|hi|low|high)\\s*=\\s*mid\\s*[+-]\\s*1/.test(bodyText))kind={rank:'log',label:'O(log n)',detail:'The loop updates search bounds around a midpoint, consistent with binary-search-style halving.'};
+        if(/(?:l|r|left|right|lo|hi|low|high)\\s*=\\s*mid\\s*[+-]\\s*1/.test(bodyText))kind={rank:'log',label:'O(log n)',detail:'The loop updates search bounds around a midpoint, consistent with binary-search-style halving.'};
       }
       const nesting=loops.filter(loop=>i>loop.start&&i<loop.end).length;
       loops.push({start:i,end,line:tokens[i].line,kind});
