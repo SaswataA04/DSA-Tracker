@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b0d12">
+<title>Complexity Analyzer — DSA Tracker</title>
+<link rel="stylesheet" href="complexity-analyzer.css">
+<script src="complexity-analyzer.js" defer></script>
+</head>
+<body>
+<main class="analyzer-shell">
+  <header class="analyzer-topbar">
+    <a class="back-link" href="index.html">← Back to tracker</a>
+    <div class="brand"><span class="brand-mark">DS</span><span>COMPLEXITY ANALYZER</span></div>
+    <span class="local-pill">● Runs locally</span>
+  </header>
+  <section class="hero">
+    <span class="eyebrow">READ THE CODE. UNDERSTAND THE COST.</span>
+    <h1>Know how your code <span>scales.</span></h1>
+    <p>Inspect loops, recursion, branching and memory allocation. Get a traceable Big-O estimate with the assumptions made explicit.</p>
+  </section>
+  <section class="workspace">
+    <div class="editor-panel">
+      <div class="panel-heading"><div><span class="kicker">01 / SOURCE CODE</span><h2>Paste your implementation</h2></div><span class="panel-hint">No upload · No network</span></div>
+      <div class="editor-toolbar">
+        <label class="select-wrap">Language
+          <select id="languageSelect"><option value="cpp">C++</option><option value="java">Java</option><option value="python">Python</option></select>
+        </label>
+        <div class="sample-actions"><button type="button" class="text-btn" data-sample="linear">Linear</button><button type="button" class="text-btn" data-sample="nested">Nested</button><button type="button" class="text-btn" data-sample="binary">Binary search</button><button type="button" class="text-btn" data-sample="recursive">Recursion</button></div>
+      </div>
+      <label class="sr-only" for="sourceCode">Source code</label>
+      <textarea id="sourceCode" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="editorHelp" placeholder="Paste a function or a complete code snippet here…"></textarea>
+      <div class="editor-footer"><span id="editorHelp">Best results come from a single function or a focused code snippet.</span><span id="lineCount">0 lines</span></div>
+      <div class="editor-actions"><button class="secondary-btn" id="clearCodeBtn" type="button">Clear</button><button class="analyze-btn" id="analyzeBtn" type="button">Analyze complexity <span>→</span></button></div>
+    </div>
+    <aside class="guide-panel">
+      <span class="kicker">HOW TO READ THE RESULT</span>
+      <h2>Evidence, not guesses.</h2>
+      <div class="guide-step"><b>01</b><div><strong>Structure detection</strong><p>Find loops, nesting, recursion, branches and obvious allocations.</p></div></div>
+      <div class="guide-step"><b>02</b><div><strong>Growth model</strong><p>Combine iteration counts and recursive-call patterns, then simplify.</p></div></div>
+      <div class="guide-step"><b>03</b><div><strong>Confidence & caveats</strong><p>See what was recognized and what needs human review.</p></div></div>
+      <div class="notice"><strong>Static-analysis limitation</strong><p>This is a lightweight structural analyzer, not a compiler or formal proof. Unknown loop bounds and function behaviour are reported as assumptions.</p></div>
+    </aside>
+  </section>
+  <section id="report" class="report" hidden aria-live="polite">
+    <div class="report-heading"><div><span class="kicker">02 / ANALYSIS REPORT</span><h2>Your complexity breakdown</h2></div><span id="confidencePill" class="confidence-pill">Estimated</span></div>
+    <div class="complexity-cards">
+      <article><span>TIME COMPLEXITY</span><strong id="timeBigO">—</strong><small id="timeCase">Worst-case estimate</small></article>
+      <article><span>AUXILIARY SPACE</span><strong id="spaceBigO">—</strong><small id="spaceCase">Excludes input storage</small></article>
+      <article><span>STRUCTURES FOUND</span><strong id="structureCount">0</strong><small id="structureSummary">No structures detected</small></article>
+    </div>
+    <div class="report-grid">
+      <article class="report-card"><div class="report-card-head"><div><span class="kicker">EXECUTION MODEL</span><h3>Why this estimate?</h3></div></div><div id="reasoningList" class="reasoning-list"></div></article>
+      <article class="report-card"><div class="report-card-head"><div><span class="kicker">REVIEW FLAGS</span><h3>Assumptions & unknowns</h3></div></div><div id="assumptionList" class="assumption-list"></div></article>
+    </div>
+    <article class="report-card findings-card"><div class="report-card-head"><div><span class="kicker">CODE STRUCTURE</span><h3>Detected constructs</h3></div><span id="findingCount" class="small-count">0 findings</span></div><div id="findingList" class="finding-list"></div></article>
+    <p class="report-footnote">Big-O suppresses constants and lower-order terms. The estimate assumes conventional operation costs unless a caveat says otherwise. For code with unknown calls, data-dependent bounds, or complex recursion, verify the recurrence manually.</p>
+  </section>
+  <section class="history-section"><div class="history-heading"><div><span class="kicker">YOUR RECENT WORK</span><h2>Analysis history</h2></div><button type="button" class="text-btn" id="clearHistoryBtn">Clear history</button></div><div id="historyList" class="history-list"><div class="history-empty">Your recent analyses will appear here on this device.</div></div></section>
+  <footer>DSA TRACKER <span>Complexity is a model of growth, not a stopwatch.</span></footer>
+</main>
+</body>
+</html>
