@@ -14,7 +14,8 @@ Open http://localhost:5500 in your browser.
 
 ## Project structure
 
-- `index.html` — main application shell and problem catalogue markup.
+- `index.html` — main application shell and semantic page markup.
+- `data/catalogue-data.js` — offline source data for the 820-problem catalogue.
 - `css/` — ordered, feature-focused stylesheets.
 - `js/` — ordered, feature-focused application scripts.
 - `complexity-analyzer.*` — standalone complexity analysis tool.
@@ -39,9 +40,9 @@ The main page loads stylesheets in this order:
 
 ## JavaScript architecture
 
-The main page loads classic scripts from `js/` in dependency order. They share global state and function declarations, so preserve the script order unless the app is deliberately migrated to modules.
+The main page loads the catalogue data first, then classic scripts in dependency order. The Tools drawer script runs after the page markup and before the application modules. They share global state and function declarations, so preserve the script order unless the app is deliberately migrated to modules.
 
-- `js/catalogue.js` — problem catalogue and pattern metadata.
+- `js/catalogue.js` — pattern metadata and catalogue parsing.
 - `js/state.js` — persistent state and shared utilities.
 - `js/activity.js` — activity, goals, and revision queue.
 - `js/practice-journal.js` — practice mode and problem journal.
@@ -52,5 +53,6 @@ The main page loads classic scripts from `js/` in dependency order. They share g
 - `js/skill-gap.js` — skill-gap analysis.
 - `js/problem-workspace.js` — problem list and interactions.
 - `js/mock-interview.js` — mock interview and final initialization.
+- `js/tools-drawer.js` — tools drawer construction, navigation, and feature-dialog wiring.
 
-Keep feature changes scoped, preserve existing storage keys, and test the main page plus standalone tools after UI or state changes.
+Keep feature changes scoped, preserve existing storage keys, and test the main page plus standalone tools after UI or state changes. Keep `data/catalogue-data.js` as the single source of truth for problem rows; update it without changing the `@@pattern|name|difficulty` format unless the parser is updated too.
