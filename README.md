@@ -1,1 +1,56 @@
+# DSA Tracker
 
+A browser-based DSA learning tracker with a curated problem catalogue, pattern-based learning tools, progress analytics, practice utilities, and interactive algorithm learning experiences.
+
+## Run locally
+
+No build step or package installation is required.
+
+```powershell
+python -m http.server 5500
+```
+
+Open http://localhost:5500 in your browser.
+
+## Project structure
+
+- `index.html` — main application shell and problem catalogue markup.
+- `css/` — ordered, feature-focused stylesheets.
+- `js/` — ordered, feature-focused application scripts.
+- `complexity-analyzer.*` — standalone complexity analysis tool.
+- `algorithm-simulator.*` — standalone algorithm visualization tool.
+
+## Stylesheet architecture
+
+The main page loads stylesheets in this order:
+
+1. `css/base.css` — global tokens, reset, layout, and shared components.
+2. `css/activity.css` — activity heatmap.
+3. `css/analytics.css` — analytics dashboard.
+4. `css/study-tools.css` — weekly goals, revision queue, journal, focus sessions, and backup UI.
+5. `css/practice.css` — smart practice and saved-problem UI.
+6. `css/mastery-challenge.css` — mastery tracking and daily challenge.
+7. `css/tools-drawer.css` — tools drawer and feature dialogs.
+8. `css/mock-interview.css` — mock interview experience.
+9. `css/skill-gap.css` — skill-gap analyzer page.
+10. `css/pattern-playbook.css` — pattern playbook page.
+
+**Keep this order stable.** Some selectors intentionally share cascade context across features. Add new feature styles to the matching file where practical; if a new stylesheet is needed, add its link at the appropriate position in `index.html`.
+
+## JavaScript architecture
+
+The main page loads classic scripts from `js/` in dependency order. They share global state and function declarations, so preserve the script order unless the app is deliberately migrated to modules.
+
+- `js/catalogue.js` — problem catalogue and pattern metadata.
+- `js/state.js` — persistent state and shared utilities.
+- `js/activity.js` — activity, goals, and revision queue.
+- `js/practice-journal.js` — practice mode and problem journal.
+- `js/focus-sessions.js` — focus timer and history.
+- `js/progress-backup.js` — progress backup and restore.
+- `js/dashboard.js` — analytics, challenge, saved problems, and mastery.
+- `js/pattern-playbook.js` — pattern playbook.
+- `js/skill-gap.js` — skill-gap analysis.
+- `js/problem-workspace.js` — problem list and interactions.
+- `js/mock-interview.js` — mock interview and final initialization.
+
+Keep feature changes scoped, preserve existing storage keys, and test the main page plus standalone tools after UI or state changes.
