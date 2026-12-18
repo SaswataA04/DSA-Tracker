@@ -100,7 +100,7 @@ function analyzePython(source) {
   if(/\[\s*[^\]]+\s+for\s+\w+\s+in\s+/.test(source)){findings.push({line:1,title:'List comprehension',detail:'Creates a collection proportional to the number of generated elements.'});}
   if(!findings.length){confidence='low';assumptions.push({title:'No recognizable growth structure',detail:'No supported loop, recursion, or sorting construct was found.'});}
   const nested= maxDepth>1;let time=nested?(loops.every(l=>l.rank==='linear')?'O(n²)':'O(?)'):simplifyFactors(loops).label;
-  if(recursive)time=assumptions.some(a=>a.title==='Branching recursion')?'O(2^n) (possible)':'O(n) depth (assumed)';
+  if(recursive)time=assumptions.some(a=>a.title==='Branching recursion')?'O(2^n) (possible)':'O(n)';
   const alloc=/\[[^\]]+\s+for\s+\w+\s+in\s+|\[\s*0\s*\]\s*\*/.test(source);
   const space=alloc?'O(n) (assumed)':recursive?'O(n) stack (assumed)':'O(1)';
   return {time,space,confidence,findings,assumptions,reasoning:[
