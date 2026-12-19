@@ -63,7 +63,7 @@
   function initLinksAndStats() {
     $('labSolved').textContent = done.size;
     $('labMastery').textContent = Object.keys(mastery).length ? Math.round(Object.values(mastery).filter(v => v === 'Mastered').length / Object.keys(mastery).length * 100) + '%' : '0%';
-    $('labDue').textContent = Object.values(cardState).filter(v => !v || !v.due || v.due <= Date.now()).length || cards.length;
+    $('labDue').textContent = cards.filter((card,index) => !cardState[index] || !cardState[index].due || cardState[index].due <= Date.now()).length;
     const challenge = safeRead('dsa-tracker-daily-challenges-v1', {});
     const today = new Date().toISOString().slice(0,10);
     const entry = challenge && challenge[today];
@@ -179,7 +179,7 @@
     const requestId = ++runnerRequest;
     const frame = $('codeSandbox');
     if (runnerTimer) clearTimeout(runnerTimer);
-    const csp = "default-src 'none'; script-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; style-src 'none'";
+    const csp = "default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; connect-src 'none'; img-src 'none'; style-src 'none'";
     const source = '<!doctype html><meta http-equiv="Content-Security-Policy" content="' + csp + '"><script>window.addEventListener("message",async function(event){if(event.source!==parent)return;var data=event.data;if(!data||data.type!=="execute")return;var logs=[];var fakeConsole={log:function(){logs.push(Array.from(arguments).join(" "));},error:function(){logs.push(Array.from(arguments).join(" "));}};try{var fn=new Function("input","console",data.code+";if(typeof solve!==\"function\")throw new Error(\"Define solve(input) first.\");return solve(input);");var result=await fn(data.input,fakeConsole);parent.postMessage({type:"result",id:data.id,result:result,logs:logs},"*");}catch(error){parent.postMessage({type:"result",id:data.id,error:String(error),logs:logs},"*");}});<\/script>';
     frame.srcdoc = source;
     frame.hidden = true;
