@@ -82,7 +82,7 @@
       tag: entry[2]
     }));
   }
-  let deck = flashcards();
+  let deck = flashcards().sort((a, b) => String(cardState[a.id]?.nextReview || '').localeCompare(String(cardState[b.id]?.nextReview || '')));
   let cardIndex = 0;
   let showingBack = false;
   function renderCard() {
@@ -257,6 +257,7 @@
     dateInput.min = localDateKey();
     $id('plannerPattern').innerHTML = '<option value="">General practice</option>' + allPatternNames.map(name => '<option>' + esc(name) + '</option>').join('');
     window.addEventListener('dsa:progress-updated', () => { renderInsights(); renderRoadmap(); });
+    window.addEventListener('dsa:interview-finished', renderRubric);
   }
 
   document.addEventListener('DOMContentLoaded', init);
