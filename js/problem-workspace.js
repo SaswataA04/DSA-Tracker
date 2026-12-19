@@ -53,6 +53,7 @@ function toggleProblem(id) {
   renderActivityHeatmap();
   renderSavedProblems();
   renderDailyChallenge();
+  if (window.renderLearningCockpit) window.renderLearningCockpit();
   $('toast').textContent = completed.has(id) ? 'Added to your practiced pool' : 'Practice progress updated';
   $('toast').classList.add('show');
   setTimeout(() => $('toast').classList.remove('show'), 1300);
@@ -145,6 +146,7 @@ $('resetBtn').onclick = () => {
     renderDailyReview();
     renderActivityHeatmap();
     renderRevisionQueue();
+    window.dispatchEvent(new Event('dsa:reset-progress'));
   }
 };
 document.addEventListener('keydown', event => {

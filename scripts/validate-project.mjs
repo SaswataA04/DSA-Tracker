@@ -58,7 +58,8 @@ if (!existsSync(indexPath)) {
     'js/pattern-playbook.js',
     'js/skill-gap.js',
     'js/problem-workspace.js',
-    'js/mock-interview.js'
+    'js/mock-interview.js',
+    'js/learning-cockpit.js'
   ];
   const actualScripts = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)]
     .map((match) => match[1]);

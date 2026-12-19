@@ -12,7 +12,10 @@ const BACKUP_KEYS = {
   practiceHistory: PRACTICE_HISTORY_KEY,
   savedProblems: SAVED_PROBLEMS_KEY,
   masteryRatings: MASTERY_KEY,
-  dailyChallenges: DAILY_CHALLENGES_KEY
+  dailyChallenges: DAILY_CHALLENGES_KEY,
+  studyPlan: 'dsa-tracker-study-plan-v1',
+  flashcardReviews: 'dsa-tracker-flashcards-v1',
+  interviewRubric: 'dsa-tracker-interview-rubric-v1'
 };
 
 function createProgressBackup() {
@@ -21,7 +24,7 @@ function createProgressBackup() {
     const raw = localStorage.getItem(key);
     if (name === 'weeklyGoal') data[name] = raw;
     else {
-      try { data[name] = raw === null ? (name === 'completed' || name === 'focusSessions' || name === 'practiceHistory' ? [] : {}) : JSON.parse(raw); }
+      try { data[name] = raw === null ? (name === 'completed' || name === 'focusSessions' || name === 'practiceHistory' || name === 'studyPlan' ? [] : {}) : JSON.parse(raw); }
       catch { throw new Error(`Stored data for ${name} is not valid JSON. Export cannot continue safely.`); }
     }
   }
@@ -60,12 +63,26 @@ function validateProgressBackup(backup) {
     session && typeof session === 'object' && Number.isFinite(session.durationSeconds) && session.durationSeconds > 0 &&
     (!session.problemId || isKnownId(session.problemId)) && typeof session.date === 'string' && !Number.isNaN(Date.parse(session.date))
   )) throw new Error('The backup contains invalid focus session data.');
+  if (data.studyPlan !== undefined && (!Array.isArray(data.studyPlan) || data.studyPlan.some(task =>
+    !task || typeof task !== 'object' || typeof task.id !== 'string' ||
+    typeof task.title !== 'string' || !task.title.trim() || task.title.length > 100 ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(task.date || '') ||
+    (task.pattern && !patterns.some(pattern => pattern[0] === task.pattern)) ||
+    typeof task.done !== 'boolean'
+  ))) throw new Error('The backup contains an invalid study plan.');
+  if (data.flashcardReviews !== undefined && (!data.flashcardReviews || typeof data.flashcardReviews !== 'object' || Array.isArray(data.flashcardReviews) ||
+      Object.entries(data.flashcardReviews).some(([id, item]) => !/^pattern-(?:[0-9]|[1-3][0-9]|40)$/.test(id) ||
+        !item || typeof item !== 'object' || !['again', 'hard', 'good', 'easy'].includes(item.rating) ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(item.nextReview || '')))) throw new Error('The backup contains invalid flashcard review data.');
+  if (data.interviewRubric !== undefined && (!data.interviewRubric || typeof data.interviewRubric !== 'object' || Array.isArray(data.interviewRubric) ||
+      Object.values(data.interviewRubric).some(scores => !scores || typeof scores !== 'object' || Array.isArray(scores) ||
+        Object.entries(scores).some(([key, score]) => !['approach', 'correctness', 'complexity', 'communication'].includes(key) || !Number.isInteger(score) || score < 1 || score > 5)))) throw new Error('The backup contains invalid interview self-assessments.');
   if (data.weeklyGoal !== null && data.weeklyGoal !== undefined &&
       (!/^\d+$/.test(String(data.weeklyGoal)) || Number(data.weeklyGoal) < 1 || Number(data.weeklyGoal) > 200)) throw new Error('The backup contains an invalid weekly goal.');
   return {
     completed: data.completed.length, activityDays: Object.keys(data.activityHistory).length,
     revisionItems: Object.keys(data.revisionSchedule).length, journalNotes: Object.keys(data.problemNotes).length,
-    focusSessions: data.focusSessions.length, practicePicks: (data.practiceHistory || []).length, savedProblems: (data.savedProblems || []).length
+    focusSessions: data.focusSessions.length, practicePicks: (data.practiceHistory || []).length, savedProblems: (data.savedProblems || []).length, plannedTasks: (data.studyPlan || []).length
   };
 }
 
@@ -90,7 +107,7 @@ function showBackupPreview(summary, fileName) {
   $('backupPreview').hidden = false;
   $('backupPreview').innerHTML = `
     <div><strong>Backup ready to restore</strong><span>${fileName}</span></div>
-    <p>${summary.completed} completed problems · ${summary.activityDays} activity days · ${summary.revisionItems} revision items · ${summary.journalNotes} journal notes · ${summary.focusSessions} focus sessions</p>
+    <p>${summary.completed} completed problems · ${summary.activityDays} activity days · ${summary.revisionItems} revision items · ${summary.journalNotes} journal notes · ${summary.focusSessions} focus sessions · ${summary.plannedTasks || 0} planned tasks</p>
     <button class="btn primary" id="restoreBackupBtn" type="button">Restore this backup</button>`;
   $('restoreBackupBtn').addEventListener('click', restoreSelectedBackup);
 }
@@ -104,7 +121,7 @@ function restoreSelectedBackup() {
       if (name === 'weeklyGoal') {
         if (data[name] === null || data[name] === undefined) localStorage.removeItem(key);
         else localStorage.setItem(key, String(data[name]));
-      } else localStorage.setItem(key, JSON.stringify(data[name] === undefined && (name === 'practiceHistory' || name === 'savedProblems') ? [] : data[name] === undefined && (name === 'masteryRatings' || name === 'dailyChallenges') ? {} : data[name]));
+      } else localStorage.setItem(key, JSON.stringify(data[name] === undefined && (name === 'practiceHistory' || name === 'savedProblems' || name === 'studyPlan') ? [] : data[name] === undefined && (name === 'masteryRatings' || name === 'dailyChallenges' || name === 'flashcardReviews' || name === 'interviewRubric') ? {} : data[name]));
     }
     $('backupFeedback').textContent = 'Backup restored. Reloading your tracker…';
     pendingProgressBackup = null;
