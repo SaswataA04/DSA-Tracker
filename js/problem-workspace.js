@@ -86,7 +86,11 @@ $('tabs').addEventListener('click', event => {
   const button = event.target.closest('button[data-tab]');
   if (!button) return;
   activeTab = button.dataset.tab;
-  document.querySelectorAll('.tab').forEach(tab => tab.classList.toggle('active', tab === button));
+  document.querySelectorAll('.tab').forEach(tab => {
+    const selected = tab === button;
+    tab.classList.toggle('active', selected);
+    tab.setAttribute('aria-pressed', String(selected));
+  });
   renderPatterns();
 });
 $('showProblemsBtn').onclick = () => $('problemsSection').scrollIntoView({ behavior: 'smooth' });
