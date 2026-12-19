@@ -221,6 +221,7 @@ function setProblemMastery(id, level) {
   localStorage.setItem(MASTERY_KEY, JSON.stringify(masteryRatings));
   renderMasteryTracker();
   renderSkillGapAnalyzer();
+  if (window.renderLearningCockpit) window.renderLearningCockpit();
 }
 
 function dailyChallengeForToday() {
