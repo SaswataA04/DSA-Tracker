@@ -65,8 +65,8 @@
     <section class="visual-panel">
       <div class="visual-heading"><div><span class="panel-kicker">02 / LIVE STATE</span><h2 id="visualTitle">Bubble sort</h2><p id="visualSubtitle">Compare neighbours and swap when they are out of order.</p></div><span class="step-pill" id="stepCounter">Step 0 / 0</span></div>
       <div class="legend" id="legend"><span><i class="legend-current"></i> Comparing</span><span><i class="legend-swap"></i> Swapping</span><span><i class="legend-sorted"></i> Finalized</span></div>
-      <div id="visualization" class="visualization" aria-live="polite"><div class="empty-state"><strong>Your algorithm is waiting.</strong><span>Choose an example and build the visualization to begin.</span></div></div>
-      <div class="step-description"><span class="panel-kicker">WHAT IS HAPPENING?</span><p id="stepDescription">Each step will explain the operation and the reason behind it.</p></div>
+      <div id="visualization" class="visualization" aria-hidden="true"><div class="empty-state"><strong>Your algorithm is waiting.</strong><span>Choose an example and build the visualization to begin.</span></div></div>
+      <div class="step-description"><span class="panel-kicker">WHAT IS HAPPENING?</span><p id="stepDescription" role="status" aria-live="polite" aria-atomic="true">Each step will explain the operation and the reason behind it.</p></div>
       <div class="playback">
         <div class="playback-buttons"><button id="resetBtn" type="button" aria-label="Reset">↺</button><button id="previousBtn" type="button" aria-label="Previous step">←</button><button id="playBtn" class="play-btn" type="button">▶ Play</button><button id="nextBtn" type="button" aria-label="Next step">→</button></div>
         <label class="speed-control">Speed <select id="speedSelect"><option value="1200">0.5×</option><option value="650" selected>1×</option><option value="300">2×</option><option value="100">4×</option></select></label>
