@@ -180,6 +180,7 @@ function finishInterview(outcome = 'completed') {
   }).join('');
   renderInterviewHistory();
   showInterviewView('results');
+  window.dispatchEvent(new Event('dsa:interview-finished'));
 }
 
 function returnFromInterviewResults() {
