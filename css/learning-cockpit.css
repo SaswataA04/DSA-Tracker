@@ -56,3 +56,24 @@
 .cockpit-footnote{margin:0;padding:0 3px}
 @media(max-width:760px){.cockpit-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.cockpit-roadmap,.cockpit-two-col{grid-template-columns:1fr}.cockpit-header{align-items:flex-start;flex-direction:column}.cockpit-planner-form{grid-template-columns:1fr}}
 @media(max-width:420px){.cockpit-panel{padding:15px}.cockpit-metric strong{font-size:21px}.cockpit-roadmap-pattern{align-items:flex-start;flex-direction:column}.cockpit-roadmap-pattern small{text-align:left}}
+
+
+/* Adaptive learning intelligence */
+.intelligence-panel{display:grid;gap:14px}
+.intelligence-summary{display:grid;gap:5px;padding:14px 16px;border:1px solid rgba(139,215,173,.22);border-radius:11px;background:rgba(139,215,173,.045)}
+.intelligence-summary strong{font-size:14px;line-height:1.5;color:var(--text,#f3f5f8)}
+.intelligence-summary span{font-size:12px;line-height:1.5;color:var(--muted,#929bad)}
+.intelligence-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.intelligence-card{min-width:0;padding:15px;border:1px solid var(--border,#252b37);border-radius:11px;background:rgba(255,255,255,.025)}
+.intelligence-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.intelligence-card-top span{font-size:10px;letter-spacing:.08em;color:var(--muted,#929bad)}
+.intelligence-card-top strong{font-size:13px;color:var(--accent,#8bd7ad)}
+.intelligence-card h4{margin:12px 0 5px;font-size:14px;line-height:1.4;color:var(--text,#f3f5f8)}
+.intelligence-card p{min-height:32px;margin:0;color:var(--muted,#929bad);font-size:11px;line-height:1.5}
+.intelligence-track{height:5px;margin:12px 0;background:rgba(255,255,255,.08);border-radius:8px;overflow:hidden}
+.intelligence-track i{display:block;height:100%;background:var(--accent,#8bd7ad)}
+.intelligence-card a{display:inline-block;margin-top:3px;color:var(--accent,#8bd7ad);font-size:12px;text-decoration:none;line-height:1.5}
+.intelligence-card a:hover{text-decoration:underline}
+.intelligence-complete{font-size:12px;color:var(--muted,#929bad)}
+.intelligence-note{margin:0;color:var(--muted,#929bad);font-size:11px;line-height:1.5}
+@media(max-width:760px){.intelligence-grid{grid-template-columns:1fr}.intelligence-card p{min-height:0}}
