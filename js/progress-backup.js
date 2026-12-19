@@ -88,7 +88,7 @@ function validateProgressBackup(backup) {
       !item || typeof item !== 'object' || typeof item.id !== 'string' ||
       !['LeetCode','Codeforces','CodeChef','AtCoder','Other'].includes(item.platform) ||
       typeof item.name !== 'string' || !item.name.trim() || item.name.length > 80 ||
-      !/^\\d{4}-\\d{2}-\\d{2}$/.test(item.date || '') ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(item.date || '') ||
       !Number.isInteger(item.solved) || item.solved < 0 || item.solved > 20 ||
       (item.before !== null && (!Number.isInteger(item.before) || item.before < 0 || item.before > 100000)) ||
       (item.after !== null && (!Number.isInteger(item.after) || item.after < 0 || item.after > 100000)) ||
