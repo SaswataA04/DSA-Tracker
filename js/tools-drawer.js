@@ -11,6 +11,7 @@
       ['mastery-section','Mastery tracker','◆','Track confidence across problems']
     ]},
     { title: 'Practice & learning', items: [
+      ['learning-lab-page','DSA Learning Lab','⬡','Hints, code runner, assessments and adaptive review'],
       ['daily-challenge-section','Daily challenge','✦','Your problem for today'],
       ['practice-section','Smart practice','⤨','Generate a tailored problem'],
       ['revision-section','Smart revision queue','↻','Review problems when they are due'],
@@ -52,6 +53,7 @@
       item.type = 'button';
       item.innerHTML = '<span class="tool-item-icon" aria-hidden="true">'+icon+'</span><span class="tool-item-copy"><strong>'+label+'</strong><small>'+description+'</small></span><span class="tool-item-arrow" aria-hidden="true">›</span>';
       item.addEventListener('click', () => {
+        if (id === 'learning-lab-page') { closeDrawer(); window.location.href = 'learning-lab.html'; return; }
         if (id === 'competitive-training-page') { closeDrawer(); window.location.href = 'competitive-training.html'; return; }
         if (id === 'prep-center-page') {
           closeDrawer(); window.location.href = 'prep-center.html'; return;
