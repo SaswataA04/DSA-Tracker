@@ -18,7 +18,9 @@ const BACKUP_KEYS = {
   interviewRubric: 'dsa-tracker-interview-rubric-v1',
   companyTracks: 'dsa-tracker-company-tracks-v1',
   contestLog: 'dsa-tracker-contest-log-v1',
-  snippetVault: 'dsa-tracker-snippet-vault-v1'
+  snippetVault: 'dsa-tracker-snippet-vault-v1',
+  competitiveRounds: 'dsa-tracker-competitive-training-v1',
+  competitiveRubric: 'dsa-tracker-competitive-rubric-v1'
 };
 
 function createProgressBackup() {
@@ -27,7 +29,7 @@ function createProgressBackup() {
     const raw = localStorage.getItem(key);
     if (name === 'weeklyGoal') data[name] = raw;
     else {
-      try { data[name] = raw === null ? (name === 'completed' || name === 'focusSessions' || name === 'practiceHistory' || name === 'studyPlan' || name === 'contestLog' || name === 'snippetVault' ? [] : {}) : JSON.parse(raw); }
+      try { data[name] = raw === null ? (name === 'completed' || name === 'focusSessions' || name === 'practiceHistory' || name === 'studyPlan' || name === 'contestLog' || name === 'snippetVault' || name === 'competitiveRounds' ? [] : {}) : JSON.parse(raw); }
       catch { throw new Error(`Stored data for ${name} is not valid JSON. Export cannot continue safely.`); }
     }
   }
@@ -99,12 +101,25 @@ function validateProgressBackup(backup) {
         !['C++','Java','Python','JavaScript','Other'].includes(item.language) ||
         typeof item.tags !== 'string' || item.tags.length > 100 ||
         typeof item.code !== 'string' || !item.code.trim() || item.code.length > 12000))) throw new Error('The backup contains an invalid code template vault.');
+
+  if (data.competitiveRounds !== undefined && (!Array.isArray(data.competitiveRounds) || data.competitiveRounds.length > 1000 ||
+      data.competitiveRounds.some(round => !round || typeof round !== 'object' || typeof round.id !== 'string' ||
+        !/^\\d{4}-\\d{2}-\\d{2}$/.test(round.date || '') || !Number.isInteger(round.duration) || round.duration < 1 || round.duration > 180 ||
+        !Array.isArray(round.questions) || round.questions.length < 1 || round.questions.length > 10 ||
+        !Number.isInteger(round.solved) || round.solved < 0 || round.solved > round.questions.length ||
+        !Number.isInteger(round.points) || round.points < 0 || round.points > round.questions.length * 100 ||
+        !Number.isInteger(round.delta) || round.delta < -32 || round.delta > 32 ||
+        round.questions.some(q => !q || typeof q.name !== 'string' || !q.name.trim() || q.name.length > 180 ||
+          typeof q.pattern !== 'string' || !patterns.some(p => p[0] === q.pattern) ||
+          !['Easy','Medium','Hard'].includes(q.difficulty) || !['solved','unsolved','skipped','pending'].includes(q.result))))) throw new Error('The backup contains invalid competitive training rounds.');
+  if (data.competitiveRubric !== undefined && (!data.competitiveRubric || typeof data.competitiveRubric !== 'object' || Array.isArray(data.competitiveRubric) ||
+      Object.entries(data.competitiveRubric).some(([key, value]) => !['problemSolving','communication','testing','complexity'].includes(key) || !Number.isInteger(value) || value < 1 || value > 5))) throw new Error('The backup contains an invalid competitive readiness rubric.');
   if (data.weeklyGoal !== null && data.weeklyGoal !== undefined &&
       (!/^\d+$/.test(String(data.weeklyGoal)) || Number(data.weeklyGoal) < 1 || Number(data.weeklyGoal) > 200)) throw new Error('The backup contains an invalid weekly goal.');
   return {
     completed: data.completed.length, activityDays: Object.keys(data.activityHistory).length,
     revisionItems: Object.keys(data.revisionSchedule).length, journalNotes: Object.keys(data.problemNotes).length,
-    focusSessions: data.focusSessions.length, practicePicks: (data.practiceHistory || []).length, savedProblems: (data.savedProblems || []).length, plannedTasks: (data.studyPlan || []).length, contests: (data.contestLog || []).length, codeTemplates: (data.snippetVault || []).length
+    focusSessions: data.focusSessions.length, practicePicks: (data.practiceHistory || []).length, savedProblems: (data.savedProblems || []).length, plannedTasks: (data.studyPlan || []).length, contests: (data.contestLog || []).length, codeTemplates: (data.snippetVault || []).length, competitiveRounds: (data.competitiveRounds || []).length
   };
 }
 
@@ -143,7 +158,7 @@ function restoreSelectedBackup() {
       if (name === 'weeklyGoal') {
         if (data[name] === null || data[name] === undefined) localStorage.removeItem(key);
         else localStorage.setItem(key, String(data[name]));
-      } else localStorage.setItem(key, JSON.stringify(data[name] === undefined && (name === 'practiceHistory' || name === 'savedProblems' || name === 'studyPlan') ? [] : data[name] === undefined && (name === 'masteryRatings' || name === 'dailyChallenges' || name === 'flashcardReviews' || name === 'interviewRubric' || name === 'companyTracks') ? {} : (name === 'contestLog' || name === 'snippetVault') ? [] : data[name]));
+      } else localStorage.setItem(key, JSON.stringify(data[name] === undefined && (name === 'practiceHistory' || name === 'savedProblems' || name === 'studyPlan') ? [] : data[name] === undefined && (name === 'masteryRatings' || name === 'dailyChallenges' || name === 'flashcardReviews' || name === 'interviewRubric' || name === 'companyTracks' || name === 'competitiveRubric') ? {} : (name === 'contestLog' || name === 'snippetVault' || name === 'competitiveRounds') ? [] : data[name]));
     }
     $('backupFeedback').textContent = 'Backup restored. Reloading your tracker…';
     pendingProgressBackup = null;
