@@ -1,0 +1,37 @@
+/* The original pattern explorer remains the default, uncluttered view. */
+body:not(.advanced-mode) .activity-section,
+body:not(.advanced-mode) .analytics-section,
+body:not(.advanced-mode) .goal-section,
+body:not(.advanced-mode) .daily-challenge-section,
+body:not(.advanced-mode) .practice-section,
+body:not(.advanced-mode) .backup-section,
+body:not(.advanced-mode) .focus-section,
+body:not(.advanced-mode) .revision-section,
+body:not(.advanced-mode) .journal-section,
+body:not(.advanced-mode) .cockpit-section,
+body:not(.advanced-mode) .saved-section,
+body:not(.advanced-mode) .mastery-section {
+  display: none !important;
+}
+
+.mode-toggle {
+  white-space: nowrap;
+  border-color: rgba(139, 215, 173, .38);
+  color: var(--green, #8bd7ad);
+}
+.mode-toggle:hover {
+  border-color: var(--green, #8bd7ad);
+  background: rgba(139, 215, 173, .08);
+}
+.mode-toggle span {
+  display: inline-block;
+  margin-left: 5px;
+  transition: transform .18s ease;
+}
+body.advanced-mode .mode-toggle span {
+  transform: rotate(180deg);
+}
+@media (max-width: 560px) {
+  .top-right { gap: 6px; }
+  .mode-toggle { padding-inline: 9px; font-size: 11px; }
+}
