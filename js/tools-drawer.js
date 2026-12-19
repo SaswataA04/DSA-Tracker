@@ -26,9 +26,12 @@
   const drawer = document.createElement('aside');
   drawer.className = 'tools-drawer';
   drawer.id = 'toolsDrawer';
-  drawer.setAttribute('aria-label','Tools and utilities');
+  drawer.setAttribute('role','dialog');
+  drawer.setAttribute('aria-modal','true');
+  drawer.setAttribute('aria-labelledby','toolsDrawerTitle');
   drawer.setAttribute('aria-hidden','true');
-  drawer.innerHTML = '<div class="tools-drawer-head"><div><span class="eyebrow">YOUR WORKSPACE</span><h2>Tools &amp; utilities</h2><p>Everything useful, just one click away.</p></div><button class="tools-close" type="button" aria-label="Close tools">×</button></div><div class="tools-drawer-content"></div>';
+  drawer.inert = true;
+  drawer.innerHTML = '<div class="tools-drawer-head"><div><span class="eyebrow">YOUR WORKSPACE</span><h2 id="toolsDrawerTitle">Tools &amp; utilities</h2><p>Everything useful, just one click away.</p></div><button class="tools-close" type="button" aria-label="Close tools">×</button></div><div class="tools-drawer-content"></div>';
   const shade = document.createElement('button');
   shade.className = 'tools-shade';
   shade.type = 'button';
@@ -100,6 +103,8 @@
     content.append(section);
   });
   function openDrawer() {
+    drawer.inert = false;
+    document.getElementById('openToolsBtn')?.setAttribute('aria-expanded','true');
     drawer.classList.add('is-open');
     shade.classList.add('is-visible');
     drawer.setAttribute('aria-hidden','false');
@@ -112,10 +117,36 @@
     drawer.classList.remove('is-open');
     shade.classList.remove('is-visible');
     drawer.setAttribute('aria-hidden','true');
+    drawer.inert = true;
+    document.getElementById('openToolsBtn')?.setAttribute('aria-expanded','false');
     document.body.classList.remove('tools-open');
   }
   document.getElementById('openToolsBtn')?.addEventListener('click',openDrawer);
   drawer.querySelector('.tools-close').addEventListener('click',closeDrawer);
   shade.addEventListener('click',closeDrawer);
-  document.addEventListener('keydown',event=>{if(event.key==='Escape')closeDrawer();});
+  document.addEventListener('keydown',event=>{
+    if (!drawer.classList.contains('is-open')) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeDrawer();
+      return;
+    }
+    if (event.key !== 'Tab') return;
+    const focusable = [...drawer.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')]
+      .filter(element => !element.hidden && element.getAttribute('aria-hidden') !== 'true');
+    if (!focusable.length) {
+      event.preventDefault();
+      drawer.querySelector('.tools-close').focus();
+      return;
+    }
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && (document.activeElement === first || !drawer.contains(document.activeElement))) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && (document.activeElement === last || !drawer.contains(document.activeElement))) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
 })();
