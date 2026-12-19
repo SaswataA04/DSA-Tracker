@@ -262,6 +262,8 @@
       localStorage.removeItem('dsa-tracker-company-tracks-v1');
       localStorage.removeItem('dsa-tracker-contest-log-v1');
       localStorage.removeItem('dsa-tracker-snippet-vault-v1');
+      localStorage.removeItem('dsa-tracker-competitive-training-v1');
+      localStorage.removeItem('dsa-tracker-competitive-rubric-v1');
       plan = [];
       cardState = {};
       rubric = {};
