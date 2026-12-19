@@ -11,7 +11,7 @@
   const esc = value => String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const done = new Set(safeRead(doneKey, []));
   const mastery = safeRead(masteryKey, {});
-  const catalogue = window.problems || [];
+  const catalogue = typeof problems !== 'undefined' ? problems : [];
   const cardState = safeRead(CARD_KEY, {});
   const cards = [
     ['What invariant makes binary search safe?','The search interval must preserve the condition that any valid answer remains inside it. Each comparison must discard only a region proven impossible.'],
