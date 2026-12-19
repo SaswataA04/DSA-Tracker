@@ -201,7 +201,12 @@
 
 <section class="journal-section" aria-labelledby="journalHeading">
   <div class="journal-header"><div><div class="eyebrow">CAPTURE YOUR THINKING</div><h2 id="journalHeading">Problem journal</h2><p>Save your approach, time and space complexity, and the mistakes you want to remember.</p></div><span class="pill" id="journalCount">0 notes saved</span></div>
-  <div class="journal-summary" id="journalSummary">Open any problem's Notes button to record what you learned. Your notes stay on this device.</div>
+  <div class="journal-tools">
+    <label class="journal-search-label" for="journalSearch">Find a note<input id="journalSearch" type="search" placeholder="Search problems, patterns, or your notes…" autocomplete="off"></label>
+    <label class="journal-filter-label" for="journalPatternFilter">Pattern<select id="journalPatternFilter"><option value="all">All patterns</option></select></label>
+    <button class="btn" id="exportJournalBtn" type="button" disabled>↓ Export notes</button>
+  </div>
+  <div class="journal-summary" id="journalSummary" aria-live="polite">Open any problem's Notes button to record what you learned. Your notes stay on this device.</div>
 </section>
 
 

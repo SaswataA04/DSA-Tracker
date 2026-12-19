@@ -182,3 +182,23 @@
 .revision-session-complete h3{font-size:21px;margin:8px 0}
 .revision-session-complete p{margin:0 auto 15px}
 @media(max-width:650px){.revision-session-launch,.revision-session-rating{align-items:flex-start;flex-direction:column}.revision-session-launch .btn{width:100%}.revision-session-rating .revision-actions{justify-content:flex-start}}
+
+
+/* Searchable problem journal */
+.journal-tools{display:grid;grid-template-columns:minmax(180px,1fr) minmax(150px,.45fr) auto;align-items:end;gap:10px;margin:0 0 10px}
+.journal-tools label{display:flex;flex-direction:column;gap:6px;color:#dce1eb;font-size:10px;font-weight:700}
+.journal-tools input,.journal-tools select{width:100%;min-width:0;border:1px solid var(--line);border-radius:8px;background:#0d1118;color:var(--text);padding:10px;font:inherit;font-size:11px}
+.journal-tools input:focus,.journal-tools select:focus{outline:none;border-color:var(--accent)}
+.journal-tools .btn{font-size:11px;padding:10px 13px;white-space:nowrap}
+.journal-tools .btn:disabled{opacity:.4;cursor:not-allowed}
+.journal-entry{padding:12px 2px;border-top:1px solid #2a3040}
+.journal-entry-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.journal-entry-head strong,.journal-entry-head small{display:block}
+.journal-entry-head strong{font-size:12px;color:var(--text)}
+.journal-entry-head small{font-size:10px;color:var(--muted);margin-top:4px}
+.journal-entry-preview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.journal-entry-preview>div{min-width:0;padding:9px 10px;border:1px solid #292f3d;border-radius:8px;background:#10141c}
+.journal-entry-preview b{font-size:9px;color:var(--accent);text-transform:uppercase;letter-spacing:.5px}
+.journal-entry-preview p{margin:5px 0 0;color:#c1c8d5;font-size:10px;line-height:1.55;overflow-wrap:anywhere}
+.journal-empty{padding:16px;text-align:center;color:var(--muted);font-size:11px}
+@media(max-width:700px){.journal-tools{grid-template-columns:1fr 1fr}.journal-tools label:first-child{grid-column:1/-1}.journal-tools .btn{grid-column:1/-1}.journal-entry-preview{grid-template-columns:1fr}.journal-entry-head{align-items:flex-start}}

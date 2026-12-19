@@ -7,6 +7,11 @@ function savePracticeHistory() {
 function initializePracticeMode() {
   $('practicePattern').innerHTML = '<option value="all">Any pattern</option>' +
     patterns.map(pattern => `<option value="${pattern[0]}">${pattern[0]}</option>`).join('');
+  $('journalPatternFilter').innerHTML = '<option value="all">All patterns</option>' +
+    patterns.map(pattern => `<option value="${escapeJournalHtml(pattern[0])}">${escapeJournalHtml(pattern[0])}</option>`).join('');
+  $('journalSearch').addEventListener('input', renderProblemJournal);
+  $('journalPatternFilter').addEventListener('change', renderProblemJournal);
+  $('exportJournalBtn').addEventListener('click', exportProblemJournal);
   $('pickProblemBtn').addEventListener('click', pickPracticeProblem);
   $('practiceDifficulty').addEventListener('change', renderPracticeMode);
   $('practicePattern').addEventListener('change', renderPracticeMode);
@@ -75,19 +80,86 @@ function saveProblemNotes() {
   localStorage.setItem(NOTES_KEY, JSON.stringify(problemNotes));
 }
 
+function escapeJournalHtml(value) {
+  return String(value || '').replace(/[&<>"']/g, character => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[character]);
+}
+
+function journalEntries() {
+  return Object.entries(problemNotes).filter(([id, note]) =>
+    problems.some(problem => problem.id === id) && note &&
+    [note.approach, note.complexity, note.mistakes].some(value => String(value || '').trim())
+  ).map(([id, note]) => ({ problem: problems.find(problem => problem.id === id), note }))
+    .sort((a, b) => String(b.note.updatedAt || '').localeCompare(String(a.note.updatedAt || '')));
+}
+
 function renderProblemJournal() {
-  const entries = Object.entries(problemNotes).filter(([id, note]) =>
-    problems.some(problem => problem.id === id) && note && [note.approach, note.complexity, note.mistakes].some(value => String(value || '').trim())
-  );
+  const entries = journalEntries();
+  const query = $('journalSearch').value.trim().toLocaleLowerCase();
+  const pattern = $('journalPatternFilter').value;
+  const filtered = entries.filter(({ problem, note }) => {
+    if (pattern !== 'all' && problem.pattern !== pattern) return false;
+    if (!query) return true;
+    return [problem.name, problem.pattern, note.approach, note.complexity, note.mistakes]
+      .some(value => String(value || '').toLocaleLowerCase().includes(query));
+  });
   $('journalCount').textContent = `${entries.length} note${entries.length === 1 ? '' : 's'} saved`;
+  $('exportJournalBtn').disabled = entries.length === 0;
   if (!entries.length) {
     $('journalSummary').textContent = 'Open any problem’s Notes button to record what you learned. Your notes stay on this device.';
     return;
   }
-  const latest = entries.map(([id, note]) => ({ problem: problems.find(problem => problem.id === id), note }))
-    .sort((a, b) => String(b.note.updatedAt || '').localeCompare(String(a.note.updatedAt || '')))
-    .slice(0, 3);
-  $('journalSummary').innerHTML = `<div class="journal-latest-label">RECENTLY UPDATED</div>${latest.map(({problem,note}) => `<button class="journal-recent" type="button" onclick="openProblemNotes('${problem.id}')"><span><strong>${problem.name}</strong><small>${problem.pattern} · ${new Date(note.updatedAt).toLocaleDateString()}</small></span><span>Open ↗</span></button>`).join('')}`;
+  if (!filtered.length) {
+    $('journalSummary').innerHTML = '<div class="journal-empty">No notes match this search. Try another keyword or pattern.</div>';
+    return;
+  }
+  $('journalSummary').innerHTML = `<div class="journal-latest-label">SHOWING ${filtered.length} OF ${entries.length} SAVED NOTES</div>${filtered.map(({ problem, note }) => {
+    const date = note.updatedAt && !Number.isNaN(Date.parse(note.updatedAt))
+      ? new Date(note.updatedAt).toLocaleDateString() : 'Date unavailable';
+    const preview = [
+      note.approach ? '<div><b>Approach</b><p>' + escapeJournalHtml(note.approach).replace(/\n/g, '<br>') + '</p></div>' : '',
+      note.complexity ? '<div><b>Complexity</b><p>' + escapeJournalHtml(note.complexity).replace(/\n/g, '<br>') + '</p></div>' : '',
+      note.mistakes ? '<div><b>Key learnings</b><p>' + escapeJournalHtml(note.mistakes).replace(/\n/g, '<br>') + '</p></div>' : ''
+    ].filter(Boolean).join('');
+    return `<article class="journal-entry">
+      <div class="journal-entry-head"><div><strong>${escapeJournalHtml(problem.name)}</strong><small>${escapeJournalHtml(problem.pattern)} · ${problem.difficulty} · Updated ${date}</small></div><button class="journal-edit" type="button" onclick="openProblemNotes('${problem.id}')">Edit note ↗</button></div>
+      <div class="journal-entry-preview">${preview}</div>
+    </article>`;
+  }).join('')}`;
+}
+
+function exportProblemJournal() {
+  const entries = journalEntries();
+  if (!entries.length) return;
+  const markdown = [
+    '# DSA Problem Journal',
+    '',
+    `Exported: ${new Date().toLocaleString()}`,
+    `Saved notes: ${entries.length}`,
+    '',
+    ...entries.flatMap(({ problem, note }) => [
+      `## ${problem.name}`,
+      `**Pattern:** ${problem.pattern}  `,
+      `**Difficulty:** ${problem.difficulty}  `,
+      `**Updated:** ${note.updatedAt || 'Unknown'}`,
+      '',
+      ...(note.approach ? ['### Approach / intuition', '', note.approach, ''] : []),
+      ...(note.complexity ? ['### Time & space complexity', '', note.complexity, ''] : []),
+      ...(note.mistakes ? ['### Mistakes / key learnings', '', note.mistakes, ''] : []),
+      '---',
+      ''
+    ])
+  ].join('\n');
+  const blob = new Blob([markdown], { type: 'text/markdown;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `dsa-problem-journal-${localDateKey()}.md`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
 }
 
 function openProblemNotes(id) {
