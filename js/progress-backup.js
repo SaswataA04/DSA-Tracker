@@ -66,14 +66,14 @@ function validateProgressBackup(backup) {
   if (data.studyPlan !== undefined && (!Array.isArray(data.studyPlan) || data.studyPlan.some(task =>
     !task || typeof task !== 'object' || typeof task.id !== 'string' ||
     typeof task.title !== 'string' || !task.title.trim() || task.title.length > 100 ||
-    !/^\\d{4}-\\d{2}-\\d{2}$/.test(task.date || '') ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(task.date || '') ||
     (task.pattern && !patterns.some(pattern => pattern[0] === task.pattern)) ||
     typeof task.done !== 'boolean'
   ))) throw new Error('The backup contains an invalid study plan.');
   if (data.flashcardReviews !== undefined && (!data.flashcardReviews || typeof data.flashcardReviews !== 'object' || Array.isArray(data.flashcardReviews) ||
       Object.entries(data.flashcardReviews).some(([id, item]) => !/^pattern-(?:[0-9]|[1-3][0-9]|40)$/.test(id) ||
         !item || typeof item !== 'object' || !['again', 'hard', 'good', 'easy'].includes(item.rating) ||
-        !/^\\d{4}-\\d{2}-\\d{2}$/.test(item.nextReview || '')))) throw new Error('The backup contains invalid flashcard review data.');
+        !/^\d{4}-\d{2}-\d{2}$/.test(item.nextReview || '')))) throw new Error('The backup contains invalid flashcard review data.');
   if (data.interviewRubric !== undefined && (!data.interviewRubric || typeof data.interviewRubric !== 'object' || Array.isArray(data.interviewRubric) ||
       Object.values(data.interviewRubric).some(scores => !scores || typeof scores !== 'object' || Array.isArray(scores) ||
         Object.entries(scores).some(([key, score]) => !['approach', 'correctness', 'complexity', 'communication'].includes(key) || !Number.isInteger(score) || score < 1 || score > 5)))) throw new Error('The backup contains invalid interview self-assessments.');
