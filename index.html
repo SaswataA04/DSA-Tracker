@@ -205,8 +205,8 @@
   <select id="levelFilter" aria-label="Filter by level"><option value="all">All levels</option><option value="Beginner">Beginner</option><option value="Intermediate">Intermediate</option><option value="Advanced">Advanced</option></select>
   <select id="progressFilter" aria-label="Filter by progress"><option value="all">All progress</option><option value="todo">Not started</option><option value="started">In progress</option><option value="done">Completed</option></select>
 </div>
-<div class="tabs" id="tabs">
-  <button class="tab active" data-tab="all">All patterns</button><button class="tab" data-tab="Beginner">Beginner</button><button class="tab" data-tab="Intermediate">Intermediate</button><button class="tab" data-tab="Advanced">Advanced</button><button class="tab" data-tab="done">Completed</button>
+<div class="tabs" id="tabs" aria-label="Pattern category filters">
+  <button class="tab active" data-tab="all" aria-pressed="true">All patterns</button><button class="tab" data-tab="Beginner" aria-pressed="false">Beginner</button><button class="tab" data-tab="Intermediate" aria-pressed="false">Intermediate</button><button class="tab" data-tab="Advanced" aria-pressed="false">Advanced</button><button class="tab" data-tab="done" aria-pressed="false">Completed</button>
 </div>
 <div class="pattern-grid" id="patternGrid"></div>
 
