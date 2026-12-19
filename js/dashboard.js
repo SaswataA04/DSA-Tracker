@@ -248,7 +248,7 @@ function renderDailyChallenge() {
   $('dailyChallengeDate').textContent = prettyDate();
   $('dailyChallengeCard').innerHTML = `
     <div class="daily-challenge-copy"><span class="daily-challenge-kicker">${done ? 'TODAY’S CHALLENGE COMPLETED' : 'YOUR CHALLENGE FOR TODAY'}</span><h3>${challenge.name}</h3><div class="daily-challenge-tags"><span class="difficulty ${challenge.difficulty.toLowerCase()}">${challenge.difficulty}</span><span>${challenge.pattern}</span></div><p>${done ? 'You have completed today’s challenge. Great work — come back tomorrow for a new one.' : 'Give this one a focused attempt. Your daily pick will remain available throughout the day.'}</p></div>
-    <div class="daily-challenge-actions"><a class="btn primary" href="${challenge.url}" target="_blank" rel="noreferrer">Solve on LeetCode ↗</a><button class="btn ${done ? '' : 'primary'}" type="button" onclick="toggleProblem('${challenge.id}')">${done ? '✓ Completed · Undo' : 'Mark as solved'}</button></div>`;
+    <div class="daily-challenge-actions"><a class="btn primary" href="${challenge.url}" target="_blank" rel="noreferrer">Solve on LeetCode ↗</a><button class="btn ${done ? '' : 'primary'}" type="button" aria-label="${done ? 'Undo solved status for' : 'Mark'} ${challenge.name} ${done ? '' : 'as solved'}" onclick="toggleProblem('${challenge.id}')">${done ? '✓ Completed · Undo' : 'Mark as solved'}</button></div>`;
   const history = Object.entries(dailyChallenges).filter(([date]) => date !== today).sort(([a], [b]) => b.localeCompare(a)).slice(0, 6);
   $('dailyChallengeHistory').innerHTML = history.length ? history.map(([date, id]) => {
     const problem = problems.find(item => item.id === id);
