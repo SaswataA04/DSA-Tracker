@@ -15,7 +15,10 @@ const BACKUP_KEYS = {
   dailyChallenges: DAILY_CHALLENGES_KEY,
   studyPlan: 'dsa-tracker-study-plan-v1',
   flashcardReviews: 'dsa-tracker-flashcards-v1',
-  interviewRubric: 'dsa-tracker-interview-rubric-v1'
+  interviewRubric: 'dsa-tracker-interview-rubric-v1',
+  companyTracks: 'dsa-tracker-company-tracks-v1',
+  contestLog: 'dsa-tracker-contest-log-v1',
+  snippetVault: 'dsa-tracker-snippet-vault-v1'
 };
 
 function createProgressBackup() {
@@ -77,12 +80,31 @@ function validateProgressBackup(backup) {
   if (data.interviewRubric !== undefined && (!data.interviewRubric || typeof data.interviewRubric !== 'object' || Array.isArray(data.interviewRubric) ||
       Object.values(data.interviewRubric).some(scores => !scores || typeof scores !== 'object' || Array.isArray(scores) ||
         Object.entries(scores).some(([key, score]) => !['approach', 'correctness', 'complexity', 'communication'].includes(key) || !Number.isInteger(score) || score < 1 || score > 5)))) throw new Error('The backup contains invalid interview self-assessments.');
+
+  if (data.companyTracks !== undefined && (!data.companyTracks || typeof data.companyTracks !== 'object' || Array.isArray(data.companyTracks) ||
+      Object.entries(data.companyTracks).some(([company, indices]) => !['Amazon','Google','Microsoft','Meta','Atlassian'].includes(company) ||
+        !Array.isArray(indices) || indices.some(index => !Number.isInteger(index) || index < 0 || index > 7)))) throw new Error('The backup contains invalid company preparation progress.');
+  if (data.contestLog !== undefined && (!Array.isArray(data.contestLog) || data.contestLog.some(item =>
+      !item || typeof item !== 'object' || typeof item.id !== 'string' ||
+      !['LeetCode','Codeforces','CodeChef','AtCoder','Other'].includes(item.platform) ||
+      typeof item.name !== 'string' || !item.name.trim() || item.name.length > 80 ||
+      !/^\\d{4}-\\d{2}-\\d{2}$/.test(item.date || '') ||
+      !Number.isInteger(item.solved) || item.solved < 0 || item.solved > 20 ||
+      (item.before !== null && (!Number.isInteger(item.before) || item.before < 0 || item.before > 100000)) ||
+      (item.after !== null && (!Number.isInteger(item.after) || item.after < 0 || item.after > 100000)) ||
+      (item.notes !== undefined && (typeof item.notes !== 'string' || item.notes.length > 600)))) throw new Error('The backup contains invalid contest history.');
+  if (data.snippetVault !== undefined && (!Array.isArray(data.snippetVault) || data.snippetVault.length > 500 ||
+      data.snippetVault.some(item => !item || typeof item !== 'object' || typeof item.id !== 'string' ||
+        typeof item.title !== 'string' || !item.title.trim() || item.title.length > 70 ||
+        !['C++','Java','Python','JavaScript','Other'].includes(item.language) ||
+        typeof item.tags !== 'string' || item.tags.length > 100 ||
+        typeof item.code !== 'string' || !item.code.trim() || item.code.length > 12000))) throw new Error('The backup contains an invalid code template vault.');
   if (data.weeklyGoal !== null && data.weeklyGoal !== undefined &&
       (!/^\d+$/.test(String(data.weeklyGoal)) || Number(data.weeklyGoal) < 1 || Number(data.weeklyGoal) > 200)) throw new Error('The backup contains an invalid weekly goal.');
   return {
     completed: data.completed.length, activityDays: Object.keys(data.activityHistory).length,
     revisionItems: Object.keys(data.revisionSchedule).length, journalNotes: Object.keys(data.problemNotes).length,
-    focusSessions: data.focusSessions.length, practicePicks: (data.practiceHistory || []).length, savedProblems: (data.savedProblems || []).length, plannedTasks: (data.studyPlan || []).length
+    focusSessions: data.focusSessions.length, practicePicks: (data.practiceHistory || []).length, savedProblems: (data.savedProblems || []).length, plannedTasks: (data.studyPlan || []).length, contests: (data.contestLog || []).length, codeTemplates: (data.snippetVault || []).length
   };
 }
 
@@ -121,7 +143,7 @@ function restoreSelectedBackup() {
       if (name === 'weeklyGoal') {
         if (data[name] === null || data[name] === undefined) localStorage.removeItem(key);
         else localStorage.setItem(key, String(data[name]));
-      } else localStorage.setItem(key, JSON.stringify(data[name] === undefined && (name === 'practiceHistory' || name === 'savedProblems' || name === 'studyPlan') ? [] : data[name] === undefined && (name === 'masteryRatings' || name === 'dailyChallenges' || name === 'flashcardReviews' || name === 'interviewRubric') ? {} : data[name]));
+      } else localStorage.setItem(key, JSON.stringify(data[name] === undefined && (name === 'practiceHistory' || name === 'savedProblems' || name === 'studyPlan') ? [] : data[name] === undefined && (name === 'masteryRatings' || name === 'dailyChallenges' || name === 'flashcardReviews' || name === 'interviewRubric' || name === 'companyTracks') ? {} : (name === 'contestLog' || name === 'snippetVault') ? [] : data[name]));
     }
     $('backupFeedback').textContent = 'Backup restored. Reloading your tracker…';
     pendingProgressBackup = null;
