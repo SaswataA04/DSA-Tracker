@@ -24,9 +24,9 @@ function openInterviewPage(pushRoute = true) {
   $('interviewPage').hidden = false;
   document.querySelector('.shell').hidden = true;
   document.body.classList.add('interview-page-open');
+  interviewRouteActive = true;
   if (pushRoute) {
     history.pushState({ dsaInterviewPage: true }, '', location.pathname + location.search + '#interview');
-    interviewRouteActive = true;
   }
   renderInterviewHistory();
   if (activeInterview) showInterviewView('active');
@@ -229,8 +229,10 @@ function initializeInterviewMode() {
       history.pushState({ dsaInterviewPage: true }, '', location.pathname + location.search + '#interview');
       interviewRouteActive = true;
       showInterviewExitPrompt();
-    } else if (interviewRouteActive) {
+    } else if (interviewRouteActive && location.hash !== '#interview') {
       leaveInterviewPage();
+    } else if (!interviewRouteActive && location.hash === '#interview') {
+      openInterviewPage(false);
     }
   });
   window.addEventListener('beforeunload', event => {
@@ -246,13 +248,14 @@ function initializeInterviewMode() {
   if (savedActive && Array.isArray(savedActive.questions) && savedActive.questions.length && Number.isFinite(savedActive.endsAt) && savedActive.endsAt > Date.now() && savedActive.questions.every(question => problems.some(problem => problem.id === question.problemId))) {
     activeInterview = savedActive;
     interviewQuestionIndex = 0;
-    openInterviewPage(true);
+    openInterviewPage(location.hash !== '#interview');
     showInterviewView('active');
     renderInterviewQuestion();
     startInterviewTimer();
   } else if (savedActive) {
     localStorage.removeItem(INTERVIEW_ACTIVE_KEY);
   }
+  if (!activeInterview && location.hash === '#interview') openInterviewPage(false);
   renderInterviewHistory();
 }
 
@@ -265,7 +268,8 @@ window.addEventListener('popstate', () => {
   if (skillGapRouteActive && location.hash !== '#skill-gap') leaveSkillGapPage();
   else if (!skillGapRouteActive && location.hash === '#skill-gap') openSkillGapPage(false);
 });
-renderSkillGapAnalyzer();
+if (location.hash === '#skill-gap') openSkillGapPage(false);
+else renderSkillGapAnalyzer();
 
 initializePatternPlaybook();
 initializeProgressBackup();

@@ -94,9 +94,9 @@ function openSkillGapPage(pushRoute = true) {
   $('skillGapPage').hidden = false;
   document.querySelector('.shell').hidden = true;
   document.body.classList.add('skill-gap-page-open');
+  skillGapRouteActive = true;
   if (pushRoute) {
     history.pushState({ dsaSkillGapPage: true }, '', location.pathname + location.search + '#skill-gap');
-    skillGapRouteActive = true;
   }
   renderSkillGapAnalyzer();
   window.scrollTo(0,0);
