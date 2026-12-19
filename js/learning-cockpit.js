@@ -75,7 +75,6 @@
     const totalSolved = completed.size;
     const easy = problems.filter(problem => problem.difficulty === 'Easy');
     const medium = problems.filter(problem => problem.difficulty === 'Medium');
-    const hard = problems.filter(problem => problem.difficulty === 'Hard');
     const rateFor = list => list.length ? list.filter(problem => completed.has(problem.id)).length / list.length : 0;
     const easyRate = rateFor(easy);
     const mediumRate = rateFor(medium);
@@ -118,11 +117,15 @@
     modeBadge.textContent = mode + ' · ' + selectedDifficulty;
     summary.innerHTML = '<strong>' + esc(reason) + '</strong><span>' +
       (first ? 'Highest-priority pattern: ' + esc(first.name) + ' · ' + first.solved + '/' + first.total + ' completed.' : 'Every catalogue problem is complete. Use revision and mock interviews to maintain retention.') +
-      '</span>';
+      '</span>' +
+      (nextProblem ? '<a class="intelligence-next-link" href="' + nextProblem.url + '" target="_blank" rel="noreferrer">Your next problem: ' + esc(nextProblem.name) + ' · ' + selectedDifficulty + ' ↗</a>' : '');
 
     recommendations.innerHTML = ranked.length ? ranked.map((item, index) => {
-      const candidate = problems.filter(problem => problem.pattern === item.name && !completed.has(problem.id))
-        .sort((a, b) => ['Easy','Medium','Hard'].indexOf(a.difficulty) - ['Easy','Medium','Hard'].indexOf(b.difficulty) || a.name.localeCompare(b.name))[0];
+      const candidates = problems.filter(problem => problem.pattern === item.name && !completed.has(problem.id));
+      const candidate = candidates.find(problem => problem.difficulty === targetDifficulty) ||
+        candidates.find(problem => problem.difficulty === 'Easy') ||
+        candidates.find(problem => problem.difficulty === 'Medium') ||
+        candidates.find(problem => problem.difficulty === 'Hard');
       const confidenceLabel = item.rated ? Math.round((item.rated - item.learning) / item.rated * 100) + '% rated beyond Learning' : 'No mastery ratings yet';
       return '<article class="intelligence-card"><div class="intelligence-card-top"><span>PRIORITY 0' + (index + 1) + '</span><strong>' + Math.round(item.priority * 100) + '</strong></div>' +
         '<h4>' + esc(item.name) + '</h4><p>' + item.solved + ' / ' + item.total + ' solved · ' + confidenceLabel + '</p>' +
