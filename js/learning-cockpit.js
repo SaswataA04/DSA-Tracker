@@ -126,13 +126,13 @@
   let quizScore = 0;
   let quizAnswered = false;
   function renderQuiz() {
+    quizAnswered = false;
     const item = quizItems[quizIndex];
     $id('quizProgress').textContent = 'Question ' + (quizIndex + 1) + ' / ' + quizItems.length + ' · Score ' + quizScore;
     $id('quizQuestion').textContent = item.q;
     $id('quizOptions').innerHTML = item.a.map((answer, index) => '<button type="button" class="cockpit-quiz-option" data-answer="' + index + '"' + (quizAnswered ? ' disabled' : '') + '>' + String.fromCharCode(65 + index) + '. ' + esc(answer) + '</button>').join('');
     $id('quizFeedback').textContent = '';
     $id('quizNext').hidden = true;
-    quizAnswered = false;
   }
   function answerQuiz(index) {
     if (quizAnswered) return;
