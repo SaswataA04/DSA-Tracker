@@ -46,7 +46,7 @@
     const mostLearning = [...stats].sort((a,b) => b.learning - a.learning)[0];
     const mastered = Object.values(masteryRatings).filter(value => value === 'Mastered').length;
     const dueCount = Object.values(revisionSchedule).filter(item => item && item.due <= localDateKey()).length;
-    const focusMinutes = focusSessions.reduce((sum, item) => sum + Math.max(0, Number(item.durationMinutes) || 0), 0);
+    const focusMinutes = Math.round(focusSessions.reduce((sum, item) => sum + Math.max(0, Number(item.durationSeconds) || 0), 0) / 60);
     const suggestions = [];
     if (weakest) suggestions.push('Start with ' + weakest.name + ': ' + weakest.solved + ' of ' + weakest.total + ' problems completed.');
     if (mostLearning && mostLearning.learning) suggestions.push('Revisit ' + mostLearning.learning + ' Learning-rated problem(s) in ' + mostLearning.name + '.');
@@ -258,6 +258,19 @@
     $id('plannerPattern').innerHTML = '<option value="">General practice</option>' + allPatternNames.map(name => '<option>' + esc(name) + '</option>').join('');
     window.addEventListener('dsa:progress-updated', () => { renderInsights(); renderRoadmap(); });
     window.addEventListener('dsa:interview-finished', renderRubric);
+    window.addEventListener('dsa:reset-progress', () => {
+      plan = [];
+      cardState = {};
+      rubric = {};
+      localStorage.removeItem(PLAN_KEY);
+      localStorage.removeItem(CARD_KEY);
+      localStorage.removeItem(RUBRIC_KEY);
+      cardIndex = 0;
+      showingBack = false;
+      renderCard();
+      renderPlan();
+      renderRubric();
+    });
   }
 
   document.addEventListener('DOMContentLoaded', init);
