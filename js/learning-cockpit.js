@@ -125,6 +125,7 @@
   let quizIndex = 0;
   let quizScore = 0;
   let quizAnswered = false;
+  let quizComplete = false;
   function renderQuiz() {
     quizAnswered = false;
     const item = quizItems[quizIndex];
@@ -151,14 +152,22 @@
     $id('quizNext').textContent = quizIndex === quizItems.length - 1 ? 'See result' : 'Next question';
   }
   function nextQuiz() {
+    if (quizComplete) {
+      quizIndex = 0;
+      quizScore = 0;
+      quizComplete = false;
+      $id('quizNext').textContent = 'Next question';
+      renderQuiz();
+      return;
+    }
     if (!quizAnswered) return;
     if (quizIndex === quizItems.length - 1) {
+      quizComplete = true;
       $id('quizQuestion').textContent = 'Quiz complete · ' + quizScore + ' / ' + quizItems.length;
       $id('quizOptions').innerHTML = '';
       $id('quizFeedback').textContent = quizScore >= 8 ? 'Strong pattern fundamentals. Keep practising with problems.' : 'Review the explanations, then try again to strengthen recall.';
       $id('quizProgress').textContent = 'Final score · ' + Math.round(quizScore / quizItems.length * 100) + '%';
       $id('quizNext').textContent = 'Restart quiz';
-      $id('quizNext').onclick = () => { quizIndex = 0; quizScore = 0; renderQuiz(); };
       return;
     }
     quizIndex++;
