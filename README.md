@@ -78,3 +78,8 @@ Open **Tools → Company & contest prep** for an offline workspace with company-
 ## Competitive Training
 
 Open **Tools → Competitive training** for timed virtual rounds built from the local 820-problem catalogue, a private estimated rating, topic-level attempt accuracy, and an interview-readiness heuristic. Results are self-reported and stay local; the estimated rating is not an official platform rating or hiring prediction. Competitive rounds and the self-assessment rubric are included in JSON backup/restore and cleared by Reset Progress.
+
+
+## DSA Learning Lab
+
+Open **Tools → DSA Learning Lab** for a unified offline-first learning workspace. It links to the existing algorithm simulator, daily challenge and mock interview; adds a sandboxed JavaScript runner with visible test cases, progressive pattern hints, a mastery-aware weakness ranking, a pattern prerequisite map, adaptive concept flashcards, timed coding assessments, and a transparent readiness/pace estimate. The runner executes user code in a sandboxed iframe with network access blocked and a short timeout; it supports JavaScript only. The hint engine is deterministic and rule-based, not a hosted AI model. Assessment scores use visible example tests and are practice signals, not proctored results. New flashcard and assessment state uses separate localStorage keys; existing tracker progress and backup formats are unchanged.
