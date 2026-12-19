@@ -68,6 +68,7 @@ function showInterviewView(view) {
   $('interviewSetupView').hidden = view !== 'setup';
   $('interviewActiveView').hidden = view !== 'active';
   $('interviewResultsView').hidden = view !== 'results';
+  if (view === 'results') $('interviewResultsTitle').focus();
 }
 
 function renderInterviewHistory() {
