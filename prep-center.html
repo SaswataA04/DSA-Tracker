@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0d12"><title>Prep Center — DSA Tracker</title>
+<link rel="stylesheet" href="css/prep-center.css">
+</head>
+<body>
+<header class="prep-top"><a href="index.html" class="back">← Back to tracker</a><div class="brand">DSA TRACKER <span>/ PREP CENTER</span></div><span class="local">OFFLINE · PRIVATE</span></header>
+<main class="prep-wrap">
+<section class="hero"><span class="eyebrow">YOUR NEXT CAREER MILESTONE</span><h1>Prepare with<br><em>intention.</em></h1><p>Company-focused preparation, contest performance tracking, and a reusable code-template library. Everything stays in this browser.</p></section>
+<nav class="tabs" aria-label="Prep center sections"><a href="#companies">Company tracks</a><a href="#contests">Contest log</a><a href="#snippets">Code vault</a></nav>
+<section id="companies" class="panel">
+<div class="section-head"><div><span class="eyebrow">01 · TARGETED PREPARATION</span><h2>Company prep tracks</h2><p>Use curated topic checklists to structure preparation. These are study guides, not claims about current hiring assessments.</p></div><span class="count" id="companyProgress">0 / 0 complete</span></div>
+<div class="company-grid" id="companyGrid"></div>
+</section>
+<section id="contests" class="panel">
+<div class="section-head"><div><span class="eyebrow">02 · COMPETITIVE PRACTICE</span><h2>Contest performance log</h2><p>Record contests, rating changes, solved counts, and lessons learned.</p></div><span class="count" id="contestSummary">0 contests</span></div>
+<form id="contestForm" class="form-grid">
+<label>Platform<select id="contestPlatform"><option>LeetCode</option><option>Codeforces</option><option>CodeChef</option><option>AtCoder</option><option>Other</option></select></label>
+<label>Contest name<input id="contestName" maxlength="80" required placeholder="e.g. Weekly Contest 430"></label>
+<label>Date<input id="contestDate" type="date" required></label>
+<label>Rating before<input id="ratingBefore" type="number" min="0" max="100000" placeholder="Optional"></label>
+<label>Rating after<input id="ratingAfter" type="number" min="0" max="100000" placeholder="Optional"></label>
+<label>Problems solved<input id="contestSolved" type="number" min="0" max="20" value="0" required></label>
+<label class="wide">Takeaways<textarea id="contestNotes" maxlength="600" rows="2" placeholder="What slowed you down? What will you practise next?"></textarea></label>
+<div class="wide"><button class="primary" type="submit">Save contest</button><p id="contestFeedback" class="feedback" aria-live="polite"></p></div>
+</form>
+<div id="contestStats" class="contest-stats"></div><div id="contestList" class="contest-list"></div>
+</section>
+<section id="snippets" class="panel">
+<div class="section-head"><div><span class="eyebrow">03 · REUSABLE BUILDING BLOCKS</span><h2>Code template vault</h2><p>Save your own tested snippets. Add language and tags, then copy them during practice.</p></div><span class="count" id="snippetCount">0 templates</span></div>
+<form id="snippetForm" class="form-grid">
+<label>Template name<input id="snippetTitle" maxlength="70" required placeholder="e.g. BFS traversal"></label>
+<label>Language<select id="snippetLanguage"><option>C++</option><option>Java</option><option>Python</option><option>JavaScript</option><option>Other</option></select></label>
+<label class="wide">Tags<input id="snippetTags" maxlength="100" placeholder="graph, bfs, queue"></label>
+<label class="wide">Code<textarea id="snippetCode" maxlength="12000" rows="7" required spellcheck="false" placeholder="Paste your own reusable code here…"></textarea></label>
+<div class="wide"><button class="primary" type="submit">Save template</button><p id="snippetFeedback" class="feedback" aria-live="polite"></p></div>
+</form>
+<div class="vault-toolbar"><input id="snippetSearch" type="search" placeholder="Search templates, language, or tags…" aria-label="Search templates"></div>
+<div id="snippetList" class="snippet-list"></div>
+</section>
+<footer>Local-first by design. Export a tracker backup regularly to move this data to another browser or device.</footer>
+</main>
+<script src="js/prep-center.js"></script>
+</body></html>
