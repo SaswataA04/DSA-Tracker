@@ -1,0 +1,58 @@
+.cockpit-section{margin:34px 0 42px;display:grid;gap:18px}
+.cockpit-header,.cockpit-section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
+.cockpit-header h2,.cockpit-section-heading h3{margin:5px 0 7px;color:var(--text,#f3f5f8)}
+.cockpit-header p,.cockpit-section-heading p{margin:0;color:var(--muted,#929bad);line-height:1.55}
+.cockpit-panel{min-width:0;padding:22px;border:1px solid var(--border,#252b37);border-radius:16px;background:var(--panel,#11151d)}
+.cockpit-section-heading{margin-bottom:18px}
+.cockpit-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.cockpit-metric{padding:14px;border-radius:12px;background:rgba(255,255,255,.035);display:grid;gap:6px}
+.cockpit-metric span,.cockpit-metric small,.cockpit-muted{color:var(--muted,#929bad);font-size:12px}
+.cockpit-metric strong{font-size:25px;color:var(--text,#f3f5f8)}
+.cockpit-recommendations{display:grid;gap:8px;margin:16px 0 0;padding-left:20px;color:var(--muted,#b0b8c6);line-height:1.5}
+.cockpit-roadmap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cockpit-stage{padding:15px;border:1px solid var(--border,#252b37);border-radius:12px}
+.cockpit-stage-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cockpit-stage-head span,.cockpit-stage-patterns small{font-size:10px;letter-spacing:.07em;color:var(--muted,#929bad)}
+.cockpit-stage-head h3{font-size:15px;margin:4px 0 0}
+.cockpit-stage-head strong{font-size:13px;color:var(--accent,#8bd7ad)}
+.cockpit-stage-track{height:5px;margin:12px 0;background:rgba(255,255,255,.08);border-radius:8px;overflow:hidden}
+.cockpit-stage-track i{display:block;height:100%;background:var(--accent,#8bd7ad)}
+.cockpit-stage-patterns{display:grid;gap:5px}
+.cockpit-roadmap-pattern{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;padding:8px 9px;border:0;border-radius:8px;background:rgba(255,255,255,.025);color:var(--text,#e7eaf0);cursor:pointer}
+.cockpit-roadmap-pattern:hover{background:rgba(255,255,255,.07)}
+.cockpit-roadmap-pattern span{font-size:12px}
+.cockpit-roadmap-pattern small{letter-spacing:0;text-align:right;white-space:nowrap}
+.cockpit-two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.cockpit-flashcard{min-height:145px;display:grid;place-items:center;text-align:center;padding:22px;margin:14px 0;border:1px solid var(--border,#252b37);border-radius:12px;background:rgba(255,255,255,.025);font-size:19px;font-weight:650;line-height:1.55;color:var(--text,#f3f5f8)}
+.cockpit-flashcard.is-answer{font-size:15px;font-weight:450;color:var(--muted,#c2c8d2)}
+.cockpit-actions,.cockpit-rating-row{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px}
+.cockpit-rating-row{margin-top:14px}
+.cockpit-rating-row span{width:100%;text-align:center;color:var(--muted,#929bad);font-size:12px}
+.cockpit-rating-row button,.cockpit-quiz-option{border:1px solid var(--border,#303746);background:rgba(255,255,255,.03);color:var(--text,#e7eaf0);border-radius:8px;padding:8px 11px;cursor:pointer}
+.cockpit-rating-row button:disabled{opacity:.4;cursor:not-allowed}
+.cockpit-quiz-question{font-size:17px;line-height:1.5;color:var(--text,#f3f5f8)}
+.cockpit-quiz-options{display:grid;gap:8px}
+.cockpit-quiz-option{text-align:left;padding:11px}
+.cockpit-quiz-option.is-correct{border-color:#36966c;background:rgba(54,150,108,.15)}
+.cockpit-quiz-option.is-wrong{border-color:#c45d68;background:rgba(196,93,104,.13)}
+.cockpit-feedback{min-height:20px;color:var(--muted,#aeb7c5);font-size:13px;line-height:1.5}
+.cockpit-planner-form{display:grid;grid-template-columns:1.4fr 1fr;gap:10px;align-items:end}
+.cockpit-planner-form label,.cockpit-rubric-row{display:grid;gap:6px;color:var(--muted,#aeb7c5);font-size:12px}
+.cockpit-planner-form input,.cockpit-planner-form select,.cockpit-rubric-row select{width:100%;min-width:0;padding:10px;border:1px solid var(--border,#303746);border-radius:8px;background:#0d1118;color:var(--text,#f3f5f8)}
+.cockpit-planner-form button{grid-column:1/-1;justify-self:start}
+.cockpit-plan-list{display:grid;gap:7px;margin-top:14px}
+.cockpit-plan-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border-radius:9px;background:rgba(255,255,255,.03)}
+.cockpit-plan-item label{display:flex;align-items:center;gap:9px;min-width:0}
+.cockpit-plan-item label span{display:grid;gap:4px}
+.cockpit-plan-item strong{font-size:13px;color:var(--text,#e7eaf0);overflow-wrap:anywhere}
+.cockpit-plan-item small{font-size:11px;color:var(--muted,#929bad)}
+.cockpit-plan-item>button{border:0;background:transparent;color:var(--muted,#929bad);font-size:20px;cursor:pointer}
+.cockpit-plan-item.is-done strong{text-decoration:line-through;opacity:.6}
+.cockpit-empty,.cockpit-footnote{color:var(--muted,#929bad);font-size:12px;line-height:1.6}
+.cockpit-rubric-context{font-size:12px;color:var(--muted,#929bad)}
+.cockpit-rubric-row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border,#252b37)}
+.cockpit-rubric-row select{width:110px}
+#saveRubricBtn{margin-top:14px}
+.cockpit-footnote{margin:0;padding:0 3px}
+@media(max-width:760px){.cockpit-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.cockpit-roadmap,.cockpit-two-col{grid-template-columns:1fr}.cockpit-header{align-items:flex-start;flex-direction:column}.cockpit-planner-form{grid-template-columns:1fr}}
+@media(max-width:420px){.cockpit-panel{padding:15px}.cockpit-metric strong{font-size:21px}.cockpit-roadmap-pattern{align-items:flex-start;flex-direction:column}.cockpit-roadmap-pattern small{text-align:left}}
