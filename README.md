@@ -68,3 +68,8 @@ The main page loads the catalogue data first, then classic scripts in dependency
 - `js/tools-drawer.js` — tools drawer construction, navigation, and feature-dialog wiring.
 
 The learning cockpit stores its own planner, flashcard ratings and interview rubric locally. Cross-device cloud sync requires a backend and is intentionally not simulated. Keep feature changes scoped, preserve existing storage keys, and test the main page plus standalone tools after UI or state changes. Keep `data/catalogue-data.js` as the single source of truth for problem rows; update it without changing the `@@pattern|name` header and `problem|difficulty` row format unless the parser is updated too.
+
+
+## Prep Center
+
+Open **Tools → Company & contest prep** for an offline workspace with company-topic checklists, a contest rating/performance log, and a searchable code-template vault. Its data is included in the main JSON backup/restore and cleared by Reset Progress. Company tracks are study guidance, not representations of current employer hiring rubrics.
