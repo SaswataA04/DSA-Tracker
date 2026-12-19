@@ -77,3 +77,6 @@
 .intelligence-complete{font-size:12px;color:var(--muted,#929bad)}
 .intelligence-note{margin:0;color:var(--muted,#929bad);font-size:11px;line-height:1.5}
 @media(max-width:760px){.intelligence-grid{grid-template-columns:1fr}.intelligence-card p{min-height:0}}
+
+.intelligence-next-link{display:inline-block;margin-top:4px;color:var(--accent,#8bd7ad);font-size:12px;font-weight:650;text-decoration:none;line-height:1.5}
+.intelligence-next-link:hover{text-decoration:underline}
