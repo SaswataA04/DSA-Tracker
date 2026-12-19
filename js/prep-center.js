@@ -16,7 +16,8 @@ const tracks=[
 ];
 const $=id=>document.getElementById(id);
 const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const uid=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);\nconst todayKey=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const uid=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);
+const todayKey=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 function renderCompanies(){
  let total=0,done=0;
  $('companyGrid').innerHTML=tracks.map((track,index)=>{
@@ -43,7 +44,7 @@ function renderSnippets(){
 }
 $('companyGrid').addEventListener('change',event=>{const input=event.target.closest('[data-company]');if(!input)return;const track=tracks[Number(input.dataset.company)],key=track.name;const set=new Set(companyState[key]||[]),index=Number(input.dataset.topic);input.checked?set.add(index):set.delete(index);companyState[key]=[...set];save(KEYS.companies,companyState);renderCompanies();});
 $('contestDate').value=todayKey();
-$('contestForm').addEventListener('submit',event=>{event.preventDefault();const before=$('ratingBefore').value===''?null:Number($('ratingBefore').value),after=$('ratingAfter').value===''?null:Number($('ratingAfter').value);if((before===null)!==(after===null)){ $('contestFeedback').textContent='Enter both ratings or leave both blank.';return;}contests.push({id:uid(),platform:$('contestPlatform').value,name:$('contestName').value.trim(),date:$('contestDate').value,before,after,solved:Number($('contestSolved').value),notes:$('contestNotes').value.trim()});save(KEYS.contests,contests);event.target.reset();$('contestDate').value=new Date().toLocaleDateString('en-CA');$('contestSolved').value='0';$('contestFeedback').textContent='Contest saved locally.';renderContests();});
+$('contestForm').addEventListener('submit',event=>{event.preventDefault();const before=$('ratingBefore').value===''?null:Number($('ratingBefore').value),after=$('ratingAfter').value===''?null:Number($('ratingAfter').value);if((before===null)!==(after===null)){ $('contestFeedback').textContent='Enter both ratings or leave both blank.';return;}contests.push({id:uid(),platform:$('contestPlatform').value,name:$('contestName').value.trim(),date:$('contestDate').value,before,after,solved:Number($('contestSolved').value),notes:$('contestNotes').value.trim()});save(KEYS.contests,contests);event.target.reset();$('contestDate').value=todayKey();$('contestSolved').value='0';$('contestFeedback').textContent='Contest saved locally.';renderContests();});
 $('contestList').addEventListener('click',event=>{const button=event.target.closest('[data-contest-delete]');if(!button)return;contests=contests.filter(x=>x.id!==button.dataset.contestDelete);save(KEYS.contests,contests);renderContests();});
 $('snippetForm').addEventListener('submit',event=>{event.preventDefault();snippets.unshift({id:uid(),title:$('snippetTitle').value.trim(),language:$('snippetLanguage').value,tags:$('snippetTags').value.trim(),code:$('snippetCode').value,createdAt:new Date().toISOString()});save(KEYS.snippets,snippets);event.target.reset();$('snippetFeedback').textContent='Template saved locally.';renderSnippets();});
 $('snippetSearch').addEventListener('input',renderSnippets);
