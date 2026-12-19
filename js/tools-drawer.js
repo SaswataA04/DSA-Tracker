@@ -23,6 +23,7 @@
       ['backup-section','Backup & restore','⇧','Export or restore your tracker data']
     ]}
   ];
+  document.getElementById('openToolsBtn')?.setAttribute('aria-expanded','false');
   const drawer = document.createElement('aside');
   drawer.className = 'tools-drawer';
   drawer.id = 'toolsDrawer';
