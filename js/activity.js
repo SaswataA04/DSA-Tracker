@@ -152,11 +152,12 @@ function reviewRevision(id, rating) {
   if (!item || !['again', 'hard', 'good', 'easy'].includes(rating)) return;
   const today = new Date();
   const intervals = [1, 3, 7, 14, 30, 60];
-  let index = Math.max(0, intervals.indexOf(Number(item.interval)));
+  const currentIndex = Math.max(0, intervals.indexOf(Number(item.interval)));
+  let index = currentIndex;
   if (rating === 'again') index = 0;
-  else if (rating === 'hard') index = Math.max(0, Math.min(intervals.length - 1, index + (item.reviews === 0 ? 0 : 0)));
-  else if (rating === 'good') index = Math.min(intervals.length - 1, index + 1);
-  else index = Math.min(intervals.length - 1, index + 2);
+  else if (rating === 'hard') index = Math.max(0, currentIndex - 1);
+  else if (rating === 'good') index = Math.min(intervals.length - 1, currentIndex + 1);
+  else index = Math.min(intervals.length - 1, currentIndex + 2);
   const days = intervals[index];
   const due = new Date(today.getFullYear(), today.getMonth(), today.getDate());
   due.setDate(due.getDate() + days);
