@@ -64,6 +64,7 @@ The main page loads the catalogue data first, then classic scripts in dependency
 - `js/skill-gap.js` — skill-gap analysis.
 - `js/problem-workspace.js` — problem list and interactions.
 - `js/mock-interview.js` — mock interview and final initialization.
+- `js/learning-cockpit.js` — offline roadmap, pattern flashcards, concept quiz, study planner, interview rubric and progress insights.
 - `js/tools-drawer.js` — tools drawer construction, navigation, and feature-dialog wiring.
 
-Keep feature changes scoped, preserve existing storage keys, and test the main page plus standalone tools after UI or state changes. Keep `data/catalogue-data.js` as the single source of truth for problem rows; update it without changing the `@@pattern|name` header and `problem|difficulty` row format unless the parser is updated too.
+The learning cockpit stores its own planner, flashcard ratings and interview rubric locally. Cross-device cloud sync requires a backend and is intentionally not simulated. Keep feature changes scoped, preserve existing storage keys, and test the main page plus standalone tools after UI or state changes. Keep `data/catalogue-data.js` as the single source of truth for problem rows; update it without changing the `@@pattern|name` header and `problem|difficulty` row format unless the parser is updated too.
