@@ -172,7 +172,7 @@ function renderPatterns() {
 
   $('patternCount').textContent = `${list.length} patterns`;
   $('patternGrid').innerHTML = list.map(({ p, i, qs, done }) => `
-    <button class="pattern ${selectedPattern === p[0] ? 'selected' : ''}" data-pattern="${p[0].replaceAll('&amp;', '&')}" onclick="selectPattern(${i})">
+    <button class="pattern ${selectedPattern === p[0] ? 'selected' : ''}" data-pattern="${p[0].replaceAll('&amp;', '&')}" aria-pressed="${selectedPattern === p[0]}" onclick="selectPattern(${i})">
       <div class="pattern-top">
         <div style="display:flex;gap:10px;min-width:0">
           <div class="pattern-number">${String(i + 1).padStart(2, '0')}</div>
@@ -207,7 +207,7 @@ function renderSavedProblems() {
   $('savedProblemList').innerHTML = entries.length ? entries.map(problem => `
     <article class="saved-item">
       <div class="saved-item-main"><a href="${problem.url}" target="_blank" rel="noreferrer">${problem.name} ↗</a><small>${problem.difficulty} · ${problem.pattern}</small></div>
-      <div class="saved-item-actions"><button type="button" onclick="toggleProblem('${problem.id}')">${completed.has(problem.id) ? 'Solved ✓' : 'Mark done'}</button><button type="button" class="saved-remove" onclick="toggleSavedProblem('${problem.id}')" aria-label="Remove ${problem.name} from saved problems">Remove</button></div>
+      <div class="saved-item-actions"><button type="button" aria-label="${completed.has(problem.id) ? 'Undo solved status for' : 'Mark'} ${problem.name} ${completed.has(problem.id) ? '' : 'as solved'}" onclick="toggleProblem('${problem.id}')">${completed.has(problem.id) ? 'Solved ✓' : 'Mark done'}</button><button type="button" class="saved-remove" onclick="toggleSavedProblem('${problem.id}')" aria-label="Remove ${problem.name} from saved problems">Remove</button></div>
     </article>`).join('') : '<div class="saved-empty">No saved problems yet. Use the bookmark button in the problem table to build your shortlist.</div>';
 }
 
