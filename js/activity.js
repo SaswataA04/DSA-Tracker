@@ -168,6 +168,7 @@ function reviewRevision(id, rating) {
   item.lastRating = rating;
   saveRevisionSchedule();
   renderRevisionQueue();
+  if (window.renderLearningCockpit) window.renderLearningCockpit();
 }
 
 function renderRevisionQueue() {
