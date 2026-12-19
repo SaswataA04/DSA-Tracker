@@ -21,6 +21,7 @@
       ['interview-page','Mock interview','▣','Timed interview simulation and results'],
       ['focus-section','Focus sessions','◷','Pomodoro timer and session history'],
       ['prep-center-page','Company & contest prep','◈','Company tracks, contest history and code templates'],
+      ['competitive-training-page','Competitive training','🏁','Virtual contests, rating and interview readiness'],
       ['backup-section','Backup & restore','⇧','Export or restore your tracker data']
     ]}
   ];
@@ -51,6 +52,7 @@
       item.type = 'button';
       item.innerHTML = '<span class="tool-item-icon" aria-hidden="true">'+icon+'</span><span class="tool-item-copy"><strong>'+label+'</strong><small>'+description+'</small></span><span class="tool-item-arrow" aria-hidden="true">›</span>';
       item.addEventListener('click', () => {
+        if (id === 'competitive-training-page') { closeDrawer(); window.location.href = 'competitive-training.html'; return; }
         if (id === 'prep-center-page') {
           closeDrawer(); window.location.href = 'prep-center.html'; return;
         }
