@@ -66,6 +66,7 @@ function renderAnalytics() {
   $('weeklyTrend').innerHTML = weekly.map(item => `<div class="trend-column" title="${item.count} completed from week of ${item.label}">
     <strong>${item.count}</strong><div class="trend-track"><span style="height:${Math.max(3, item.count / weeklyMax * 100)}%"></span></div><small>${item.label}</small>
   </div>`).join('');
+  $('weeklyTrend').setAttribute('aria-label', `Weekly problem completions: ${weekly.map(item => `${item.label}: ${item.count}`).join('; ')}.`);
 
   const monthly = [];
   for (let index = 5; index >= 0; index--) {
@@ -79,6 +80,7 @@ function renderAnalytics() {
   $('monthlyTrend').innerHTML = monthly.map(item => `<div class="trend-column" title="${item.count} completed in ${item.label}">
     <strong>${item.count}</strong><div class="trend-track"><span style="height:${Math.max(3, item.count / monthlyMax * 100)}%"></span></div><small>${item.label}</small>
   </div>`).join('');
+  $('monthlyTrend').setAttribute('aria-label', `Monthly problem completions: ${monthly.map(item => `${item.label}: ${item.count}`).join('; ')}.`);
 
   const rankedPatterns = patterns.map(pattern => {
     const list = problems.filter(problem => problem.pattern === pattern[0]);
