@@ -198,7 +198,7 @@ let activeRevisionSession = null;
 function startRevisionSession() {
   const today = localDateKey();
   const ids = Object.entries(revisionSchedule)
-    .filter(([id, item]) => problems.some(problem => problem.id === id) && item && /^\\d{4}-\\d{2}-\\d{2}$/.test(item.due || '') && item.due <= today)
+    .filter(([id, item]) => problems.some(problem => problem.id === id) && item && typeof item.due === 'string' && item.due.length === 10 && item.due <= today)
     .sort((a, b) => a[1].due.localeCompare(b[1].due))
     .map(([id]) => id);
   const panel = $('revisionSessionPanel');
