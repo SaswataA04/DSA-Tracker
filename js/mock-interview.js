@@ -255,7 +255,7 @@ function initializeInterviewMode() {
   } else if (savedActive) {
     localStorage.removeItem(INTERVIEW_ACTIVE_KEY);
   }
-  if (!savedActive && location.hash === '#interview') openInterviewPage(false);
+  if (!activeInterview && location.hash === '#interview') openInterviewPage(false);
   renderInterviewHistory();
 }
 
@@ -268,7 +268,8 @@ window.addEventListener('popstate', () => {
   if (skillGapRouteActive && location.hash !== '#skill-gap') leaveSkillGapPage();
   else if (!skillGapRouteActive && location.hash === '#skill-gap') openSkillGapPage(false);
 });
-renderSkillGapAnalyzer();
+if (location.hash === '#skill-gap') openSkillGapPage(false);
+else renderSkillGapAnalyzer();
 
 initializePatternPlaybook();
 initializeProgressBackup();
