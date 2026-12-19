@@ -102,16 +102,24 @@ function validateProgressBackup(backup) {
         typeof item.tags !== 'string' || item.tags.length > 100 ||
         typeof item.code !== 'string' || !item.code.trim() || item.code.length > 12000))) throw new Error('The backup contains an invalid code template vault.');
 
-  if (data.competitiveRounds !== undefined && (!Array.isArray(data.competitiveRounds) || data.competitiveRounds.length > 1000 ||
-      data.competitiveRounds.some(round => !round || typeof round !== 'object' || typeof round.id !== 'string' ||
-        !/^\\d{4}-\\d{2}-\\d{2}$/.test(round.date || '') || !Number.isInteger(round.duration) || round.duration < 1 || round.duration > 180 ||
+  if (data.competitiveRounds !== undefined) {
+    if (!Array.isArray(data.competitiveRounds) || data.competitiveRounds.length > 1000) {
+      throw new Error('The backup contains invalid competitive training rounds.');
+    }
+    for (const round of data.competitiveRounds) {
+      const invalidRound = !round || typeof round !== 'object' || typeof round.id !== 'string' ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(round.date || '') ||
+        !Number.isInteger(round.duration) || round.duration < 1 || round.duration > 180 ||
         !Array.isArray(round.questions) || round.questions.length < 1 || round.questions.length > 10 ||
         !Number.isInteger(round.solved) || round.solved < 0 || round.solved > round.questions.length ||
         !Number.isInteger(round.points) || round.points < 0 || round.points > round.questions.length * 100 ||
         !Number.isInteger(round.delta) || round.delta < -32 || round.delta > 32 ||
         round.questions.some(q => !q || typeof q.name !== 'string' || !q.name.trim() || q.name.length > 180 ||
           typeof q.pattern !== 'string' || !patterns.some(p => p[0] === q.pattern) ||
-          !['Easy','Medium','Hard'].includes(q.difficulty) || !['solved','unsolved','skipped','pending'].includes(q.result))))) throw new Error('The backup contains invalid competitive training rounds.');
+          !['Easy','Medium','Hard'].includes(q.difficulty) || !['solved','unsolved','skipped','pending'].includes(q.result));
+      if (invalidRound) throw new Error('The backup contains invalid competitive training rounds.');
+    }
+  }
   if (data.competitiveRubric !== undefined && (!data.competitiveRubric || typeof data.competitiveRubric !== 'object' || Array.isArray(data.competitiveRubric) ||
       Object.entries(data.competitiveRubric).some(([key, value]) => !['problemSolving','communication','testing','complexity'].includes(key) || !Number.isInteger(value) || value < 1 || value > 5))) throw new Error('The backup contains an invalid competitive readiness rubric.');
   if (data.weeklyGoal !== null && data.weeklyGoal !== undefined &&
