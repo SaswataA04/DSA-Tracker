@@ -61,6 +61,87 @@
     $id('cockpitRecommendations').innerHTML = suggestions.map(item => '<li>' + esc(item) + '</li>').join('');
   }
 
+  function renderLearningIntelligence() {
+    const stats = getPatternStats().map(item => {
+      const attempted = item.solved;
+      const confidence = item.rated ? item.learning / item.rated : 0;
+      const unrated = Math.max(0, attempted - item.rated);
+      const gap = 1 - item.rate;
+      // Prioritize unfinished work, then weak confidence signals and missing feedback.
+      const priority = gap * 0.62 + confidence * 0.25 + (attempted > 0 ? unrated / attempted : 0.12) * 0.13;
+      return { ...item, priority };
+    });
+
+    const totalSolved = completed.size;
+    const easy = problems.filter(problem => problem.difficulty === 'Easy');
+    const medium = problems.filter(problem => problem.difficulty === 'Medium');
+    const hard = problems.filter(problem => problem.difficulty === 'Hard');
+    const rateFor = list => list.length ? list.filter(problem => completed.has(problem.id)).length / list.length : 0;
+    const easyRate = rateFor(easy);
+    const mediumRate = rateFor(medium);
+    const masteredCount = Object.values(masteryRatings).filter(value => value === 'Mastered').length;
+
+    let targetDifficulty = 'Easy';
+    let mode = 'Foundation';
+    let reason = 'Start with an Easy problem and build a reliable pattern-recognition habit.';
+    if (totalSolved > 0 && easyRate >= 0.55) {
+      targetDifficulty = 'Medium';
+      mode = 'Build';
+      reason = 'Your Easy catalogue coverage is above 55%, so start building depth with Medium problems.';
+    }
+    if (totalSolved > 0 && easyRate >= 0.8 && mediumRate >= 0.35 && masteredCount >= 3) {
+      targetDifficulty = 'Hard';
+      mode = 'Stretch';
+      reason = 'You have broad Easy coverage, meaningful Medium progress and recorded Mastered ratings. Add a Stretch problem.';
+    }
+
+    const ranked = stats.filter(item => item.total > item.solved)
+      .sort((a, b) => b.priority - a.priority || a.rate - b.rate || a.index - b.index)
+      .slice(0, 3);
+    const first = ranked[0];
+    let nextProblem = null;
+    let selectedDifficulty = targetDifficulty;
+    if (first) {
+      const candidates = problems.filter(problem => problem.pattern === first.name && !completed.has(problem.id));
+      const difficultyOrder = [targetDifficulty, 'Easy', 'Medium', 'Hard'];
+      const uniqueOrder = [...new Set(difficultyOrder)];
+      for (const difficulty of uniqueOrder) {
+        nextProblem = candidates.find(problem => problem.difficulty === difficulty) || null;
+        if (nextProblem) { selectedDifficulty = difficulty; break; }
+      }
+    }
+
+    const summary = $id('intelligenceSummary');
+    const recommendations = $id('intelligenceRecommendations');
+    const modeBadge = $id('intelligenceMode');
+    if (!summary || !recommendations || !modeBadge) return;
+    modeBadge.textContent = mode + ' · ' + selectedDifficulty;
+    summary.innerHTML = '<strong>' + esc(reason) + '</strong><span>' +
+      (first ? 'Highest-priority pattern: ' + esc(first.name) + ' · ' + first.solved + '/' + first.total + ' completed.' : 'Every catalogue problem is complete. Use revision and mock interviews to maintain retention.') +
+      '</span>';
+
+    recommendations.innerHTML = ranked.length ? ranked.map((item, index) => {
+      const candidate = problems.filter(problem => problem.pattern === item.name && !completed.has(problem.id))
+        .sort((a, b) => ['Easy','Medium','Hard'].indexOf(a.difficulty) - ['Easy','Medium','Hard'].indexOf(b.difficulty) || a.name.localeCompare(b.name))[0];
+      const confidenceLabel = item.rated ? Math.round((item.rated - item.learning) / item.rated * 100) + '% rated beyond Learning' : 'No mastery ratings yet';
+      return '<article class="intelligence-card"><div class="intelligence-card-top"><span>PRIORITY 0' + (index + 1) + '</span><strong>' + Math.round(item.priority * 100) + '</strong></div>' +
+        '<h4>' + esc(item.name) + '</h4><p>' + item.solved + ' / ' + item.total + ' solved · ' + confidenceLabel + '</p>' +
+        '<div class="intelligence-track"><i style="width:' + Math.round(item.rate * 100) + '%"></i></div>' +
+        (candidate ? '<a href="' + candidate.url + '" target="_blank" rel="noreferrer">Try ' + esc(candidate.name) + ' · ' + candidate.difficulty + ' ↗</a>' : '<span class="intelligence-complete">Pattern complete</span>') +
+        '</article>';
+    }).join('') : '<p class="cockpit-empty">No unfinished patterns remain. Keep your revision queue active.</p>';
+
+    if (nextProblem && first) {
+      summary.dataset.nextProblemId = nextProblem.id;
+      summary.dataset.nextPattern = first.name;
+      summary.dataset.nextDifficulty = selectedDifficulty;
+    } else {
+      delete summary.dataset.nextProblemId;
+      delete summary.dataset.nextPattern;
+      delete summary.dataset.nextDifficulty;
+    }
+  }
+
   function renderRoadmap() {
     const stats = getPatternStats();
     $id('cockpitRoadmap').innerHTML = roadmap.map((stage, index) => {
@@ -204,6 +285,7 @@
     const host = $id('learningCockpit');
     if (!host) return;
     renderInsights();
+    renderLearningIntelligence();
     renderRoadmap();
     renderCard();
     renderQuiz();
@@ -256,7 +338,7 @@
     dateInput.value = localDateKey();
     dateInput.min = localDateKey();
     $id('plannerPattern').innerHTML = '<option value="">General practice</option>' + allPatternNames.map(name => '<option>' + esc(name) + '</option>').join('');
-    window.addEventListener('dsa:progress-updated', () => { renderInsights(); renderRoadmap(); });
+    window.addEventListener('dsa:progress-updated', () => { renderInsights(); renderLearningIntelligence(); renderRoadmap(); });
     window.addEventListener('dsa:interview-finished', renderRubric);
     window.addEventListener('dsa:reset-progress', () => {
       localStorage.removeItem('dsa-tracker-company-tracks-v1');
@@ -280,5 +362,5 @@
 
   document.addEventListener('DOMContentLoaded', init);
   if (document.readyState !== 'loading') init();
-  window.renderLearningCockpit = () => { renderInsights(); renderRoadmap(); renderPlan(); };
+  window.renderLearningCockpit = () => { renderInsights(); renderLearningIntelligence(); renderRoadmap(); renderPlan(); };
 })();
