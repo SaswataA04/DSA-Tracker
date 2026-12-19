@@ -101,6 +101,8 @@ button{cursor:pointer}
   .hero{align-items:flex-start;flex-direction:column}
 }
 @media(max-width:620px){
+  .top{align-items:flex-start;flex-wrap:wrap}
+  .top-right{margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
   .daily-review-list{grid-template-columns:1fr}
   .review-title{font-size:15px}
   .review-pool-pill{max-width:108px;white-space:normal;text-align:center}
