@@ -197,6 +197,44 @@
   <div class="journal-summary" id="journalSummary">Open any problem's Notes button to record what you learned. Your notes stay on this device.</div>
 </section>
 
+
+<section class="cockpit-section" id="learningCockpit" aria-labelledby="cockpitHeading">
+  <div class="cockpit-header"><div><div class="eyebrow">YOUR NEXT LEVEL</div><h2 id="cockpitHeading">Learning cockpit</h2><p>Turn your progress into a deliberate learning plan.</p></div><a class="btn" href="algorithm-simulator.html">Open algorithm visualizer ↗</a></div>
+  <div class="cockpit-panel">
+    <div class="cockpit-section-heading"><div><span class="eyebrow">LEARN SMARTER</span><h3>Performance insights</h3><p>Recommendations based on your catalogue, mastery and revision data.</p></div></div>
+    <div id="cockpitInsights" class="cockpit-metrics"></div><ul id="cockpitRecommendations" class="cockpit-recommendations"></ul>
+  </div>
+  <div class="cockpit-panel">
+    <div class="cockpit-section-heading"><div><span class="eyebrow">BUILD IN THE RIGHT ORDER</span><h3>Pattern learning roadmap</h3><p>A suggested progression from fundamentals to advanced techniques. Select a pattern to open its problem list.</p></div></div>
+    <div id="cockpitRoadmap" class="cockpit-roadmap"></div>
+  </div>
+  <div class="cockpit-two-col">
+    <div class="cockpit-panel">
+      <div class="cockpit-section-heading"><div><span class="eyebrow">ACTIVE RECALL</span><h3>Pattern flashcards</h3><p>Recall the use case before revealing the explanation.</p></div></div>
+      <span id="flashcardTag" class="pill"></span><div id="flashcardFace" class="cockpit-flashcard" aria-live="polite"></div>
+      <div class="cockpit-actions"><button class="btn" id="flashcardPrev" type="button">Previous</button><button class="btn primary" id="flashcardFlip" type="button">Reveal answer</button><button class="btn" id="flashcardNext" type="button">Next</button></div>
+      <p id="flashcardCount" class="cockpit-muted"></p>
+      <div class="cockpit-rating-row"><span>How well did you recall it?</span><button type="button" data-card-rating="again" disabled>Again</button><button type="button" data-card-rating="hard" disabled>Hard</button><button type="button" data-card-rating="good" disabled>Good</button><button type="button" data-card-rating="easy" disabled>Easy</button></div>
+    </div>
+    <div class="cockpit-panel">
+      <div class="cockpit-section-heading"><div><span class="eyebrow">CHECK YOUR UNDERSTANDING</span><h3>DSA concept quiz</h3><p>Ten quick questions on core patterns and data structures.</p></div></div>
+      <p id="quizProgress" class="cockpit-muted"></p><h4 id="quizQuestion" class="cockpit-quiz-question"></h4><div id="quizOptions" class="cockpit-quiz-options"></div><p id="quizFeedback" class="cockpit-feedback" aria-live="polite"></p><button class="btn primary" id="quizNext" type="button" hidden>Next question</button>
+    </div>
+  </div>
+  <div class="cockpit-two-col">
+    <div class="cockpit-panel">
+      <div class="cockpit-section-heading"><div><span class="eyebrow">PLAN YOUR PRACTICE</span><h3>Study planner</h3><p>Schedule focused tasks locally on this device.</p></div><span id="plannerSummary" class="pill"></span></div>
+      <form id="plannerForm" class="cockpit-planner-form"><label>Task<input id="plannerTitle" maxlength="100" required placeholder="e.g. Solve 3 sliding-window problems"></label><label>Date<input id="plannerDate" type="date" required></label><label>Pattern<select id="plannerPattern"></select></label><button class="btn primary" type="submit">Add to plan</button></form>
+      <div id="plannerList" class="cockpit-plan-list" aria-live="polite"></div>
+    </div>
+    <div class="cockpit-panel">
+      <div class="cockpit-section-heading"><div><span class="eyebrow">CLOSE THE FEEDBACK LOOP</span><h3>Interview self-assessment</h3><p>Rate your latest mock interview across four important dimensions.</p></div></div>
+      <div id="interviewRubric"></div>
+    </div>
+  </div>
+  <p class="cockpit-footnote">Your roadmap, flashcard ratings, quiz session and study plan are stored locally. Cross-device cloud sync is not available without a server and account system. Use Progress backup &amp; restore to move your data between devices.</p>
+</section>
+
 <div class="section-title">
   <div><h2>Explore patterns</h2><p>Build intuition by grouping problems by the technique they use.</p></div>
   <span class="pill" id="patternCount">41 patterns</span>
@@ -411,5 +449,6 @@
 <script src="js/skill-gap.js"></script>
 <script src="js/problem-workspace.js"></script>
 <script src="js/mock-interview.js"></script>
+<script src="js/learning-cockpit.js"></script>
 </body>
 </html>
