@@ -99,14 +99,16 @@ function renderInterviewQuestion() {
   $('interviewProblemDescription').textContent = 'Work through the problem independently. When you are ready, record whether you solved it or skipped it.';
   $('interviewLeetCodeLink').href = problem.url;
   $('interviewMarkSolvedBtn').textContent = question.status === 'solved' ? '✓ Solved · Undo' : '✓ Mark solved';
+  $('interviewMarkSolvedBtn').setAttribute('aria-pressed', String(question.status === 'solved'));
   $('interviewMarkSolvedBtn').classList.toggle('is-complete', question.status === 'solved');
   $('interviewSkipBtn').textContent = question.status === 'skipped' ? 'Skipped · Undo' : 'Skip question';
+  $('interviewSkipBtn').setAttribute('aria-pressed', String(question.status === 'skipped'));
   $('interviewPreviousBtn').disabled = interviewQuestionIndex === 0;
   $('interviewNextBtn').disabled = interviewQuestionIndex === activeInterview.questions.length - 1;
   $('interviewQuestionList').innerHTML = activeInterview.questions.map((entry,index) => {
     const p = problems.find(item => item.id === entry.problemId);
     const label = entry.status === 'solved' ? '✓' : entry.status === 'skipped' ? '–' : String(index + 1).padStart(2,'0');
-    return '<button type="button" class="interview-question-nav-item ' + (index === interviewQuestionIndex ? 'active' : '') + '" data-interview-index="' + index + '"><span>' + label + '</span><span><strong>' + (p ? p.name : 'Problem') + '</strong><small>' + (p ? p.difficulty + ' · ' + p.pattern : '') + '</small></span></button>';
+    return '<button type="button" class="interview-question-nav-item ' + (index === interviewQuestionIndex ? 'active' : '') + '" data-interview-index="' + index + '"' + (index === interviewQuestionIndex ? ' aria-current="step"' : '') + ' aria-label="Question ' + (index + 1) + ': ' + (p ? p.name : 'Problem') + ', ' + (entry.status === 'pending' ? 'not reviewed' : entry.status) + '">' + '<span>' + label + '</span><span><strong>' + (p ? p.name : 'Problem') + '</strong><small>' + (p ? p.difficulty + ' · ' + p.pattern : '') + '</small></span></button>';
   }).join('');
 }
 
