@@ -174,7 +174,7 @@ function reviewRevision(id, rating) {
 function renderRevisionQueue() {
   const entries = Object.entries(revisionSchedule)
     .map(([id, data]) => ({ id, data, problem: problems.find(problem => problem.id === id) }))
-    .filter(item => item.problem && item.data && /^\\d{4}-\\d{2}-\\d{2}$/.test(item.data.due || ''));
+    .filter(item => item.problem && item.data && /^\d{4}-\d{2}-\d{2}$/.test(item.data.due || ''));
   const today = localDateKey();
   const due = entries.filter(item => item.data.due <= today).sort((a,b) => a.data.due.localeCompare(b.data.due));
   const upcoming = entries.filter(item => item.data.due > today).sort((a,b) => a.data.due.localeCompare(b.data.due));
