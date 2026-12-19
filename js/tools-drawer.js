@@ -20,6 +20,7 @@
     { title: 'Utilities', items: [
       ['interview-page','Mock interview','▣','Timed interview simulation and results'],
       ['focus-section','Focus sessions','◷','Pomodoro timer and session history'],
+      ['prep-center-page','Company & contest prep','◈','Company tracks, contest history and code templates'],
       ['backup-section','Backup & restore','⇧','Export or restore your tracker data']
     ]}
   ];
@@ -50,6 +51,9 @@
       item.type = 'button';
       item.innerHTML = '<span class="tool-item-icon" aria-hidden="true">'+icon+'</span><span class="tool-item-copy"><strong>'+label+'</strong><small>'+description+'</small></span><span class="tool-item-arrow" aria-hidden="true">›</span>';
       item.addEventListener('click', () => {
+        if (id === 'prep-center-page') {
+          closeDrawer(); window.location.href = 'prep-center.html'; return;
+        }
         if (id === 'complexity-analyzer-page') {
           closeDrawer();
           window.location.href = 'complexity-analyzer.html';
