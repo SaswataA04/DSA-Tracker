@@ -174,7 +174,7 @@ function reviewRevision(id, rating) {
 function renderRevisionQueue() {
   const entries = Object.entries(revisionSchedule)
     .map(([id, data]) => ({ id, data, problem: problems.find(problem => problem.id === id) }))
-    .filter(item => item.problem && item.data && /^\\d{4}-\\d{2}-\\d{2}$/.test(item.data.due || ''));
+    .filter(item => item.problem && item.data && /^\d{4}-\d{2}-\d{2}$/.test(item.data.due || ''));
   const today = localDateKey();
   const due = entries.filter(item => item.data.due <= today).sort((a,b) => a.data.due.localeCompare(b.data.due));
   const upcoming = entries.filter(item => item.data.due > today).sort((a,b) => a.data.due.localeCompare(b.data.due));
@@ -189,4 +189,91 @@ function renderRevisionQueue() {
       <div class="revision-item-main"><a href="${problem.url}" target="_blank" rel="noreferrer">${problem.name} ↗</a><small>${problem.difficulty} · ${problem.pattern} · ${data.reviews || 0} review${data.reviews === 1 ? '' : 's'} · due ${data.due}</small></div>
       <div class="revision-actions"><button type="button" onclick="reviewRevision('${id}','again')" title="Review again in 1 day">Again</button><button type="button" onclick="reviewRevision('${id}','hard')" title="Schedule a short interval">Hard</button><button type="button" onclick="reviewRevision('${id}','good')">Good</button><button type="button" onclick="reviewRevision('${id}','easy')">Easy</button></div>
     </article>`).join('') + (due.length > visible.length ? `<p class="revision-more">Showing 8 of ${due.length} due problems. Review these to reveal the next set.</p>` : '') : '<div class="revision-empty">Your queue is clear. Add a completed problem below to build your revision habit.</div>';
+}
+
+
+/* Guided revision session: a temporary, focused pass through the current due queue. */
+let activeRevisionSession = null;
+
+function startRevisionSession() {
+  const today = localDateKey();
+  const ids = Object.entries(revisionSchedule)
+    .filter(([id, item]) => problems.some(problem => problem.id === id) && item && typeof item.due === 'string' && item.due.length === 10 && item.due <= today)
+    .sort((a, b) => a[1].due.localeCompare(b[1].due))
+    .map(([id]) => id);
+  const panel = $('revisionSessionPanel');
+  if (!ids.length) {
+    panel.hidden = false;
+    panel.innerHTML = '<div class="revision-empty">You have no problems due right now. Add a completed problem to your queue or come back when a review is due.</div>';
+    return;
+  }
+  activeRevisionSession = { ids, index: 0, reviewed: 0, skipped: 0 };
+  $('revisionList').hidden = true;
+  renderRevisionSession();
+}
+
+function renderRevisionSession() {
+  const panel = $('revisionSessionPanel');
+  panel.hidden = false;
+  if (!activeRevisionSession) return;
+  const session = activeRevisionSession;
+  if (session.index >= session.ids.length) {
+    panel.innerHTML = `
+      <div class="revision-session-complete">
+        <span class="eyebrow">SESSION COMPLETE</span>
+        <h3>Review pass finished.</h3>
+        <p>You reviewed <strong>${session.reviewed}</strong> problem${session.reviewed === 1 ? '' : 's'} and skipped <strong>${session.skipped}</strong> of ${session.ids.length} due items.</p>
+        <button class="btn primary" type="button" onclick="endRevisionSession()">Back to revision queue</button>
+      </div>`;
+    return;
+  }
+  const id = session.ids[session.index];
+  const problem = problems.find(item => item.id === id);
+  const data = revisionSchedule[id];
+  if (!problem || !data) {
+    session.index++;
+    renderRevisionSession();
+    return;
+  }
+  const position = session.index + 1;
+  const percent = Math.round((session.index / session.ids.length) * 100);
+  panel.innerHTML = `
+    <div class="revision-session-top"><span class="eyebrow">GUIDED REVIEW · ${position} OF ${session.ids.length}</span><span>${percent}% queued</span></div>
+    <div class="revision-session-track"><span style="width:${percent}%"></span></div>
+    <article class="revision-session-problem">
+      <div class="revision-session-meta"><span class="difficulty ${problem.difficulty.toLowerCase()}">${problem.difficulty}</span><span>${problem.pattern}</span><span>${data.reviews || 0} prior reviews</span></div>
+      <h3>${problem.name}</h3>
+      <p>Try to recall the key insight and approach before opening the problem. Then rate how confidently you could solve it again.</p>
+      <a class="btn" href="${problem.url}" target="_blank" rel="noreferrer">Open problem ↗</a>
+    </article>
+    <div class="revision-session-rating"><strong>How well did you remember it?</strong><div class="revision-actions">
+      <button type="button" onclick="rateRevisionSessionProblem('again')">Again</button>
+      <button type="button" onclick="rateRevisionSessionProblem('hard')">Hard</button>
+      <button type="button" onclick="rateRevisionSessionProblem('good')">Good</button>
+      <button type="button" onclick="rateRevisionSessionProblem('easy')">Easy</button>
+      <button type="button" onclick="skipRevisionSessionProblem()">Skip</button>
+    </div></div>`;
+}
+
+function rateRevisionSessionProblem(rating) {
+  if (!activeRevisionSession || activeRevisionSession.index >= activeRevisionSession.ids.length) return;
+  const id = activeRevisionSession.ids[activeRevisionSession.index];
+  reviewRevision(id, rating);
+  activeRevisionSession.reviewed++;
+  activeRevisionSession.index++;
+  renderRevisionSession();
+}
+
+function skipRevisionSessionProblem() {
+  if (!activeRevisionSession) return;
+  activeRevisionSession.skipped++;
+  activeRevisionSession.index++;
+  renderRevisionSession();
+}
+
+function endRevisionSession() {
+  activeRevisionSession = null;
+  $('revisionSessionPanel').hidden = true;
+  $('revisionList').hidden = false;
+  renderRevisionQueue();
 }

@@ -55,7 +55,7 @@ The main page loads the catalogue data first, then classic scripts in dependency
 
 - `js/catalogue.js` — pattern metadata and catalogue parsing.
 - `js/state.js` — persistent state and shared utilities.
-- `js/activity.js` — activity, goals, and revision queue.
+- `js/activity.js` — activity, goals, revision queue, and guided review sessions.
 - `js/practice-journal.js` — practice mode and problem journal.
 - `js/focus-sessions.js` — focus timer and history.
 - `js/progress-backup.js` — progress backup and restore.

@@ -191,7 +191,12 @@
 
 <section class="revision-section" aria-labelledby="revisionHeading">
   <div class="revision-header"><div><div class="eyebrow">REMEMBER WHAT YOU LEARN</div><h2 id="revisionHeading">Smart revision queue</h2><p>Add completed problems and revisit them at gradually increasing intervals.</p></div><span class="pill" id="revisionSummary">0 due · 0 scheduled</span></div>
-  <div class="revision-card"><div class="revision-toolbar"><div><strong id="revisionDueCount">Nothing due right now</strong><small id="revisionNextHint">Add a completed problem from the list below to start your queue.</small></div><span class="revision-method">1 · 3 · 7 · 14 · 30 day intervals</span></div><div id="revisionList" class="revision-list" aria-live="polite"></div></div>
+  <div class="revision-card">
+    <div class="revision-toolbar"><div><strong id="revisionDueCount">Nothing due right now</strong><small id="revisionNextHint">Add a completed problem from the list below to start your queue.</small></div><span class="revision-method">1 · 3 · 7 · 14 · 30 · 60 day intervals</span></div>
+    <div class="revision-session-launch"><p>Prefer a focused review? Work through every due problem one at a time, rate your recall, and see your session summary.</p><button class="btn primary" id="startRevisionSessionBtn" type="button" onclick="startRevisionSession()">Start guided review</button></div>
+    <div id="revisionSessionPanel" class="revision-session-panel" hidden aria-live="polite"></div>
+    <div id="revisionList" class="revision-list" aria-live="polite"></div>
+  </div>
 </section>
 
 <section class="journal-section" aria-labelledby="journalHeading">
