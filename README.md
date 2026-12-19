@@ -73,3 +73,8 @@ The learning cockpit stores its own planner, flashcard ratings and interview rub
 ## Prep Center
 
 Open **Tools → Company & contest prep** for an offline workspace with company-topic checklists, a contest rating/performance log, and a searchable code-template vault. Its data is included in the main JSON backup/restore and cleared by Reset Progress. Company tracks are study guidance, not representations of current employer hiring rubrics.
+
+
+## Competitive Training
+
+Open **Tools → Competitive training** for timed virtual rounds built from the local 820-problem catalogue, a private estimated rating, topic-level attempt accuracy, and an interview-readiness heuristic. Results are self-reported and stay local; the estimated rating is not an official platform rating or hiring prediction. Competitive rounds and the self-assessment rubric are included in JSON backup/restore and cleared by Reset Progress.
