@@ -146,6 +146,7 @@ $('resetBtn').onclick = () => {
     renderDailyReview();
     renderActivityHeatmap();
     renderRevisionQueue();
+    window.dispatchEvent(new Event('dsa:reset-progress'));
   }
 };
 document.addEventListener('keydown', event => {
