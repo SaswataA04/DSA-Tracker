@@ -90,7 +90,8 @@ function openPatternPlaybook(pushRoute = true) {
   $('patternPlaybookPage').hidden = false;
   document.querySelector('.shell').hidden = true;
   document.body.classList.add('playbook-page-open');
-  if (pushRoute) { history.pushState({ dsaPatternPlaybook: true }, '', location.pathname + location.search + '#pattern-playbook'); playbookRouteActive = true; }
+  playbookRouteActive = true;
+  if (pushRoute) history.pushState({ dsaPatternPlaybook: true }, '', location.pathname + location.search + '#pattern-playbook');
   renderPatternPlaybook();
   window.scrollTo(0, 0);
 }
@@ -124,5 +125,6 @@ function initializePatternPlaybook() {
     if (playbookRouteActive && location.hash !== '#pattern-playbook') leavePatternPlaybook();
     else if (!playbookRouteActive && location.hash === '#pattern-playbook') openPatternPlaybook(false);
   });
-  renderPatternPlaybook();
+  if (location.hash === '#pattern-playbook') openPatternPlaybook(false);
+  else renderPatternPlaybook();
 }
