@@ -129,7 +129,7 @@ function renderDailyReview() {
           <a class="review-problem" href="${problem.url}" target="_blank" rel="noreferrer">${problem.name} ↗</a>
           <div class="review-meta">${problem.difficulty} · ${problem.pattern}</div>
           <label class="review-mark">
-            <input type="checkbox" ${isReviewed ? 'checked' : ''} onchange="toggleDailyReview('${problem.id}')">
+            <input type="checkbox" aria-label="Mark ${problem.name} as reviewed today" ${isReviewed ? 'checked' : ''} onchange="toggleDailyReview('${problem.id}')">
             Reviewed today
           </label>
         </div>
