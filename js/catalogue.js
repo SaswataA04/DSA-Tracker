@@ -82,3 +82,49 @@ const problems=[];
     throw new Error('Embedded catalogue integrity check failed.');
   }
 })();
+/* Independent, multi-label data-structure classification for the same 820 catalogue entries. */
+const dataStructureGroups = [
+  ["Array", "Contiguous sequences, indexing, and in-place array operations."],
+  ["String", "Character sequences, parsing, and string algorithms."],
+  ["Hash Table", "Key-value lookup, counting, and membership."],
+  ["Linked List", "Pointer-based linear structures and node manipulation."],
+  ["Stack", "Last-in, first-out processing."],
+  ["Queue / Deque", "First-in, first-out and double-ended processing."],
+  ["Tree / Binary Tree", "Hierarchical nodes and tree traversals."],
+  ["Binary Search Tree", "Ordered binary-tree operations."],
+  ["Heap / Priority Queue", "Repeated minimum/maximum retrieval."],
+  ["Graph", "Vertices, edges, connectivity, and paths."],
+  ["Trie", "Prefix-based string storage."],
+  ["Matrix / Grid", "Two-dimensional arrays and grid traversal."],
+  ["Intervals", "Ranges, overlaps, and scheduling."],
+  ["Bitwise", "Binary representations and bit operations."],
+  ["Union-Find", "Disjoint sets and connectivity."],
+  ["Range Query Trees", "Segment trees and Fenwick trees."]
+];
+let catalogueView = 'pattern';
+let selectedStructure = '';
+
+function classifyDataStructures(problem) {
+  const text = (problem.name + ' ' + problem.pattern).toLowerCase();
+  const found = new Set();
+  const add = name => found.add(name);
+  if (/linked list|listnode|next greater node|reverse nodes|merge k sorted lists|lru cache/.test(text)) add('Linked List');
+  if (/binary search tree|\bbst\b|search in a binary search tree|lowest common ancestor of a binary search tree/.test(text)) { add('Binary Search Tree'); add('Tree / Binary Tree'); }
+  else if (/binary tree|n-ary tree|tree|root to leaf|path sum|cousins|leaves|bst/.test(text)) add('Tree / Binary Tree');
+  if (/graph|course schedule|islands|provinces|flood fill|rotting oranges|shortest path|word ladder|rooms|routes|network|stones removed|bombs/.test(text)) add('Graph');
+  if (/trie|prefix tree|stream of characters|implement magic dictionary/.test(text)) add('Trie');
+  if (/matrix|grid|island perimeter|spiral|rotate image|toeplitz|transpose|diagonal traverse|life/.test(text)) add('Matrix / Grid');
+  if (/heap|priority queue|kth largest|k closest|top k|task scheduler|furthest building|hire k workers|weakest rows|richest pile|single-threaded cpu|seat reservation|maximum performance/.test(text)) add('Heap / Priority Queue');
+  if (/stack|parentheses|reverse polish|daily temperatures|next greater|histogram|asteroid|remove k digits|calculator|stock span/.test(text)) add('Stack');
+  if (/queue|deque|recent calls|senate|tickets|sliding window maximum|robots within budget|jump game vi|circular game|stamping the sequence/.test(text)) add('Queue / Deque');
+  if (/interval|calendar|balloons|meeting scheduler|free time|car pooling|events to be attended|video stitching|range module|taps to open/.test(text)) add('Intervals');
+  if (/bit|xor|hamming|single number|utf-8|divide two integers/.test(text)) add('Bitwise');
+  if (/union.?find|disjoint set|redundant connection|accounts merge|similar string groups|smallest string with swaps|satisfiability of equality/.test(text)) add('Union-Find');
+  if (/segment tree|fenwick|binary indexed tree|range sum query - mutable|count of smaller numbers after self|reverse pairs|count of range sum/.test(text)) add('Range Query Trees');
+  if (/string|substring|palindrome|anagram|word break|decode|atoi|zigzag|text justification|matching subsequences|concatenated words/.test(text)) add('String');
+  if (/hash map|hash set|two sum|group anagrams|frequency|duplicate|unique|ransom note|isomorphic|word pattern|subarray sum equals k|first missing positive/.test(text)) add('Hash Table');
+  if (/array|subarray|subsequence|sorting|sort|two pointers|sliding window|prefix sum|binary search|cyclic sort|greedy|dynamic programming|backtracking|recursion|divide and conquer|simulation|math|number theory|design|two heaps|k-way merge|game theory/.test(text)) add('Array');
+  if (!found.size) add('Array');
+  return dataStructureGroups.map(([name]) => name).filter(name => found.has(name));
+}
+problems.forEach(problem => { problem.dataStructures = classifyDataStructures(problem); });
