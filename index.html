@@ -253,9 +253,13 @@
   <p class="cockpit-footnote">Your roadmap, flashcard ratings, quiz session and study plan are stored locally. Cross-device cloud sync is not available without a server and account system. Use Progress backup &amp; restore to move your data between devices.</p>
 </section>
 
-<div class="section-title">
-  <div><h2>Explore patterns</h2><p>Build intuition by grouping problems by the technique they use.</p></div>
+<div class="section-title catalogue-heading">
+  <div><h2 id="catalogueHeading">Explore DSA</h2><p id="catalogueDescription">Browse the same problem catalogue by algorithmic pattern or underlying data structure.</p></div>
   <span class="pill" id="patternCount">41 patterns</span>
+</div>
+<div class="catalogue-view-switch" role="group" aria-label="Catalogue organisation">
+  <button type="button" id="cataloguePatternView" class="catalogue-view-option is-active" aria-pressed="true">Pattern-wise</button>
+  <button type="button" id="catalogueStructureView" class="catalogue-view-option" aria-pressed="false">Data Structure-wise</button>
 </div>
 <div class="filters">
   <select id="levelFilter" aria-label="Filter by level"><option value="all">All levels</option><option value="Beginner">Beginner</option><option value="Intermediate">Intermediate</option><option value="Advanced">Advanced</option></select>
@@ -285,7 +289,7 @@
   </div>
   <div class="table-scroll">
     <table class="problem-table">
-      <thead><tr><th style="width:44px">Done</th><th>Problem</th><th>Difficulty</th><th>Pattern</th><th>Practice</th><th>Revision</th><th>Notes</th><th>Save</th><th>Mastery</th></tr></thead>
+      <thead><tr><th style="width:44px">Done</th><th>Problem</th><th>Difficulty</th><th>Pattern</th><th>Data structure</th><th>Practice</th><th>Revision</th><th>Notes</th><th>Save</th><th>Mastery</th></tr></thead>
       <tbody id="problemBody"></tbody>
     </table>
   </div>

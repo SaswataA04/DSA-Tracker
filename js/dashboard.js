@@ -156,33 +156,79 @@ function toggleDailyReview(id) {
 function renderPatterns() {
   const level = $('levelFilter').value;
   const progress = $('progressFilter').value;
+  if (catalogueView === 'structure') {
+    const list = dataStructureGroups.map(([name, description], index) => {
+      const qs = problems.filter(problem => problem.dataStructures.includes(name));
+      const done = qs.filter(problem => completed.has(problem.id)).length;
+      return { name, description, index, qs, done };
+    }).filter(({ qs, done }) =>
+      qs.length &&
+      (level === 'all' || qs.some(problem => {
+        const pattern = patterns.find(item => item[0] === problem.pattern);
+        return pattern && pattern[2] === level;
+      })) &&
+      (activeTab === 'all' || (activeTab === 'done' && done === qs.length) ||
+        (['Beginner','Intermediate','Advanced'].includes(activeTab) && qs.some(problem => patterns.find(item => item[0] === problem.pattern)?.[2] === activeTab))) &&
+      (progress === 'all' || (progress === 'todo' && done === 0) ||
+        (progress === 'started' && done > 0 && done < qs.length) ||
+        (progress === 'done' && done === qs.length))
+    );
+    $('patternCount').textContent = `${list.length} data structures`;
+    $('patternGrid').innerHTML = list.map(({name,description,index,qs,done}) => {
+      const visible = qs.filter(problem => level === 'all' || patterns.find(item => item[0] === problem.pattern)?.[2] === level);
+      const visibleDone = visible.filter(problem => completed.has(problem.id)).length;
+      return `
+      <button class="pattern ${selectedStructure === name ? 'selected' : ''}" data-structure="${name}" aria-pressed="${selectedStructure === name}" onclick="selectStructure(${index})">
+        <div class="pattern-top"><div style="display:flex;gap:10px;min-width:0"><div class="pattern-number">${String(index + 1).padStart(2, '0')}</div><div><h3>${name}</h3><div class="desc">${description}</div></div></div><span class="tag">Data structure</span></div>
+        <div class="pattern-bottom"><span>${visibleDone}/${visible.length} solved</span><span>${visible.length ? Math.round(visibleDone / visible.length * 100) : 0}%</span></div>
+        <div class="mini-progress"><span style="width:${visible.length ? visibleDone / visible.length * 100 : 0}%"></span></div>
+      </button>`;
+    }).join('') || '<div class="empty">No data structures match your filters.</div>';
+    return;
+  }
   const list = patterns.map((pattern, index) => ({
-    p: pattern,
-    i: index,
+    p: pattern, i: index,
     qs: problems.filter(problem => problem.pattern === pattern[0]),
     done: problems.filter(problem => problem.pattern === pattern[0] && completed.has(problem.id)).length
   })).filter(({ p, qs, done }) =>
     (level === 'all' || p[2] === level) &&
     (activeTab === 'all' || activeTab === p[2] || (activeTab === 'done' && qs.length > 0 && done === qs.length)) &&
-    (progress === 'all' ||
-      (progress === 'todo' && done === 0) ||
+    (progress === 'all' || (progress === 'todo' && done === 0) ||
       (progress === 'started' && done > 0 && done < qs.length) ||
       (progress === 'done' && qs.length > 0 && done === qs.length))
   );
-
   $('patternCount').textContent = `${list.length} patterns`;
   $('patternGrid').innerHTML = list.map(({ p, i, qs, done }) => `
     <button class="pattern ${selectedPattern === p[0] ? 'selected' : ''}" data-pattern="${p[0].replaceAll('&amp;', '&')}" aria-pressed="${selectedPattern === p[0]}" onclick="selectPattern(${i})">
-      <div class="pattern-top">
-        <div style="display:flex;gap:10px;min-width:0">
-          <div class="pattern-number">${String(i + 1).padStart(2, '0')}</div>
-          <div><h3>${p[0]}</h3><div class="desc">${p[1]}</div></div>
-        </div>
-        <span class="tag">${p[2]}</span>
-      </div>
+      <div class="pattern-top"><div style="display:flex;gap:10px;min-width:0"><div class="pattern-number">${String(i + 1).padStart(2, '0')}</div><div><h3>${p[0]}</h3><div class="desc">${p[1]}</div></div></div><span class="tag">${p[2]}</span></div>
       <div class="pattern-bottom"><span>${qs.length ? `${done}/${qs.length} solved` : 'Curated pattern'}</span><span>${qs.length ? Math.round(done / qs.length * 100) : 0}%</span></div>
       <div class="mini-progress"><span style="width:${qs.length ? done / qs.length * 100 : 0}%"></span></div>
     </button>`).join('') || '<div class="empty">No patterns match your filters.</div>';
+}
+
+function setCatalogueView(view) {
+  catalogueView = view === 'structure' ? 'structure' : 'pattern';
+  selectedPattern = '';
+  selectedStructure = '';
+  $('cataloguePatternView').classList.toggle('is-active', catalogueView === 'pattern');
+  $('catalogueStructureView').classList.toggle('is-active', catalogueView === 'structure');
+  $('cataloguePatternView').setAttribute('aria-pressed', String(catalogueView === 'pattern'));
+  $('catalogueStructureView').setAttribute('aria-pressed', String(catalogueView === 'structure'));
+  $('tabs').setAttribute('aria-label', catalogueView === 'pattern' ? 'Pattern category filters' : 'Data structure filters');
+  $('tabs').querySelector('[data-tab="all"]').textContent = catalogueView === 'pattern' ? 'All patterns' : 'All structures';
+  renderPatterns();
+  renderProblems();
+}
+
+$('cataloguePatternView').addEventListener('click', () => setCatalogueView('pattern'));
+$('catalogueStructureView').addEventListener('click', () => setCatalogueView('structure'));
+
+function selectStructure(index) {
+  const name = dataStructureGroups[index]?.[0];
+  if (!name) return;
+  selectedStructure = selectedStructure === name ? '' : name;
+  renderPatterns();
+  renderProblems();
 }
 
 function saveSavedProblems() {

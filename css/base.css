@@ -121,3 +121,10 @@ button{cursor:pointer}
   .problem-table{min-width:640px}
   .footer{flex-direction:column}
 }
+
+/* Catalogue organisation switch */
+.catalogue-view-switch{display:inline-flex;gap:4px;padding:4px;margin:0 0 16px;border:1px solid var(--line);border-radius:11px;background:#10131a}
+.catalogue-view-option{border:1px solid transparent;border-radius:8px;padding:9px 14px;background:transparent;color:var(--muted);font-weight:700;font-size:12px;white-space:nowrap}
+.catalogue-view-option:hover{color:var(--text);background:#1a202b}
+.catalogue-view-option.is-active{background:#1b2920;border-color:#38533a;color:var(--accent)}
+@media(max-width:480px){.catalogue-view-switch{display:flex;width:100%}.catalogue-view-option{flex:1;padding-inline:8px;font-size:11px}}
