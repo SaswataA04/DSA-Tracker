@@ -16,12 +16,15 @@ function renderMasteryTracker() {
 
 function renderProblems() {
   const list = problems.filter(problem =>
-    !selectedPattern || problem.pattern === selectedPattern
+    catalogueView === 'structure'
+      ? (!selectedStructure || problem.dataStructures.includes(selectedStructure))
+      : (!selectedPattern || problem.pattern === selectedPattern)
   );
-  $('problemTitle').textContent = selectedPattern || 'Start with the essentials';
-  $('problemSubtitle').textContent = selectedPattern
-    ? 'Practice problems mapped to this pattern.'
-    : 'The full pattern-wise catalogue. Select a pattern to narrow the list.';
+  const selectedLabel = catalogueView === 'structure' ? selectedStructure : selectedPattern;
+  $('problemTitle').textContent = selectedLabel || 'Start with the essentials';
+  $('problemSubtitle').textContent = selectedLabel
+    ? (catalogueView === 'structure' ? 'Problems involving this data structure. A problem may appear in multiple structure groups.' : 'Practice problems mapped to this pattern.')
+    : (catalogueView === 'structure' ? 'The full data-structure-wise catalogue. Select a structure to narrow the list.' : 'The full pattern-wise catalogue. Select a pattern to narrow the list.');
   $('problemCount').textContent = `${list.length} problems`;
   $('problemBody').innerHTML = list.map(problem => `
     <tr>
@@ -29,12 +32,13 @@ function renderProblems() {
       <td><a class="pname problem-title-link" href="${problem.url}" target="_blank" rel="noreferrer" style="${completed.has(problem.id) ? 'text-decoration:line-through;color:#778091' : ''}">${problem.name} ↗</a><span class="sub">Open problem on LeetCode · use Notes to save your approach</span></td>
       <td><span class="difficulty ${problem.difficulty.toLowerCase()}">${problem.difficulty}</span></td>
       <td>${problem.pattern}</td>
+      <td>${problem.dataStructures.join(', ')}</td>
       <td><a class="ext" aria-label="Solve ${problem.name} on LeetCode" href="${problem.url}" target="_blank" rel="noreferrer">Solve ↗</a></td>
       <td>${completed.has(problem.id) ? (revisionSchedule[problem.id] ? '<span class="revision-added">In queue</span>' : `<button class="revision-add" aria-label="Add ${problem.name} to revision queue" type="button" onclick="addToRevision('${problem.id}')">+ Add</button>`) : '<span class="revision-muted">Complete first</span>'}</td>
       <td><button class="journal-edit" aria-label="${problemNotes[problem.id] ? 'Edit' : 'Add'} notes for ${problem.name}" type="button" onclick="openProblemNotes('${problem.id}')">${problemNotes[problem.id] ? 'Edit note' : '+ Notes'}</button></td>
       <td><button class="saved-toggle ${savedProblems.includes(problem.id) ? 'is-saved' : ''}" aria-label="${savedProblems.includes(problem.id) ? 'Remove' : 'Add'} ${problem.name} ${savedProblems.includes(problem.id) ? 'from' : 'to'} saved problems" type="button" onclick="toggleSavedProblem('${problem.id}')">${savedProblems.includes(problem.id) ? '★ Saved' : '☆ Save'}</button></td>
       <td><select class="mastery-select mastery-${(masteryRatings[problem.id] || 'none').toLowerCase()}" aria-label="Mastery for ${problem.name}" onchange="setProblemMastery('${problem.id}', this.value)"><option value="none" ${!masteryRatings[problem.id] ? 'selected' : ''}>Rate…</option><option value="Learning" ${masteryRatings[problem.id] === 'Learning' ? 'selected' : ''}>Learning</option><option value="Comfortable" ${masteryRatings[problem.id] === 'Comfortable' ? 'selected' : ''}>Comfortable</option><option value="Mastered" ${masteryRatings[problem.id] === 'Mastered' ? 'selected' : ''}>Mastered</option></select></td>
-    </tr>`).join('') || '<tr><td colspan="9" class="empty">No problems found.</td></tr>';
+    </tr>`).join('') || '<tr><td colspan="10" class="empty">No problems found.</td></tr>';
 }
 
 function selectPattern(index) {
