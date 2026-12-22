@@ -167,7 +167,8 @@ function renderPatterns() {
         const pattern = patterns.find(item => item[0] === problem.pattern);
         return pattern && pattern[2] === level;
       })) &&
-      (activeTab === 'all' || (activeTab === 'done' && done === qs.length) ||\n        (['Beginner','Intermediate','Advanced'].includes(activeTab) && qs.some(problem => patterns.find(item => item[0] === problem.pattern)?.[2] === activeTab))) &&
+      (activeTab === 'all' || (activeTab === 'done' && done === qs.length) ||
+        (['Beginner','Intermediate','Advanced'].includes(activeTab) && qs.some(problem => patterns.find(item => item[0] === problem.pattern)?.[2] === activeTab))) &&
       (progress === 'all' || (progress === 'todo' && done === 0) ||
         (progress === 'started' && done > 0 && done < qs.length) ||
         (progress === 'done' && done === qs.length))
