@@ -70,3 +70,8 @@ body.christmas-snow-enabled :is(
   .snow-toggle { padding: 9px 10px; }
   .snow-toggle-label { font-size: 11px; }
 }
+
+/* The seasonal controller enables this class only from Dec 1 through Jan 31. */
+body:not(.christmas-season-active) .snow-toggle {
+  display: none !important;
+}
