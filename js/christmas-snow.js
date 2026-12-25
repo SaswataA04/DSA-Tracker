@@ -1,29 +1,20 @@
 (() => {
   'use strict';
 
-  const STORAGE_KEY = 'dsa-tracker-christmas-snow-v1';
   const button = document.getElementById('snowToggle');
   if (!button) return;
 
-  const prefersReducedMotion = window.matchMedia &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // The seasonal window follows the visitor's local calendar: Dec 1–Jan 31.
+  const now = new Date();
+  const month = now.getMonth();
+  const day = now.getDate();
+  const isChristmasSeason =
+    (month === 11 && day >= 1 && day <= 31) ||
+    (month === 0 && day >= 1 && day <= 31);
 
-  let enabled = readPreference();
   let layer = null;
   let resizeTimer = null;
-
-  function readPreference() {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      return saved === null ? !prefersReducedMotion : saved === 'on';
-    } catch (_) {
-      return !prefersReducedMotion;
-    }
-  }
-
-  function savePreference(value) {
-    try { localStorage.setItem(STORAGE_KEY, value ? 'on' : 'off'); } catch (_) {}
-  }
+  let enabled = false;
 
   function createSnowLayer() {
     if (layer) return layer;
@@ -55,7 +46,9 @@
   }
 
   function render() {
+    document.body.classList.toggle('christmas-season-active', isChristmasSeason);
     document.body.classList.toggle('christmas-snow-enabled', enabled);
+    button.hidden = !isChristmasSeason;
     button.setAttribute('aria-pressed', String(enabled));
     button.setAttribute(
       'aria-label',
@@ -64,18 +57,29 @@
     button.title = enabled ? 'Turn snowfall off' : 'Turn snowfall on';
     const label = button.querySelector('.snow-toggle-label');
     if (label) label.textContent = enabled ? 'Snow on' : 'Snow off';
-    if (enabled) createSnowLayer();
-    else if (layer) layer.remove();
+
+    if (isChristmasSeason && enabled) createSnowLayer();
+    else if (layer) {
+      layer.remove();
+      layer = null;
+    }
   }
 
-  button.addEventListener('click', () => {
-    enabled = !enabled;
-    savePreference(enabled);
-    render();
-  });
+  // Outside the seasonal window, neither the button nor the effect is shown.
+  // During the window, snowfall starts enabled on every fresh page load.
+  if (isChristmasSeason) {
+    const reducedMotion = window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    enabled = !reducedMotion;
+
+    button.addEventListener('click', () => {
+      enabled = !enabled;
+      render();
+    });
+  }
 
   window.addEventListener('resize', () => {
-    if (!enabled || !layer) return;
+    if (!isChristmasSeason || !enabled || !layer) return;
     window.clearTimeout(resizeTimer);
     resizeTimer = window.setTimeout(() => {
       layer.remove();
