@@ -41,10 +41,30 @@ function renderProblems() {
     </tr>`).join('') || '<tr><td colspan="10" class="empty">No problems found.</td></tr>';
 }
 
+function scrollToProblemResults() {
+  const target = $('problemsSection');
+  if (!target || !problems.length) return;
+
+  // Wait until the filtered table has painted, then position its heading clearly.
+  window.requestAnimationFrame(() => {
+    const rect = target.getBoundingClientRect();
+    const breathingRoom = Math.max(18, Math.min(48, window.innerHeight * 0.045));
+    const top = Math.max(0, window.scrollY + rect.top - breathingRoom);
+    const reducedMotion = window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    window.scrollTo({
+      top,
+      behavior: reducedMotion ? 'auto' : 'smooth'
+    });
+  });
+}
+
 function selectPattern(index) {
   selectedPattern = selectedPattern === patterns[index][0] ? '' : patterns[index][0];
   renderPatterns();
   renderProblems();
+  scrollToProblemResults();
 }
 
 function toggleProblem(id) {
@@ -98,14 +118,14 @@ $('tabs').addEventListener('click', event => {
   });
   renderPatterns();
 });
-$('showProblemsBtn').onclick = () => $('problemsSection').scrollIntoView({ behavior: 'smooth' });
+$('showProblemsBtn').onclick = scrollToProblemResults;
 $('continueBtn').onclick = () => {
   const nextProblem = problems.find(problem => !completed.has(problem.id));
   if (nextProblem) {
     selectedPattern = nextProblem.pattern;
     renderPatterns();
     renderProblems();
-    $('problemsSection').scrollIntoView({ behavior: 'smooth' });
+    scrollToProblemResults();
   } else {
     $('toast').textContent = 'You completed all loaded problems!';
     $('toast').classList.add('show');

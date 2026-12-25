@@ -229,6 +229,7 @@ function selectStructure(index) {
   selectedStructure = selectedStructure === name ? '' : name;
   renderPatterns();
   renderProblems();
+  scrollToProblemResults();
 }
 
 function saveSavedProblems() {
