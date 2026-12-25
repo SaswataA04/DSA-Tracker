@@ -58,8 +58,8 @@ body.christmas-snow-enabled :is(
   .skill-gap-score-card, .interview-config-card, .interview-guidelines,
   .interview-history-card, .playbook-list-panel, .playbook-detail
 ) {
-  box-shadow: inset 0 3px 0 rgba(235, 245, 255, .15),
-              inset 0 5px 0 rgba(205, 225, 248, .055);
+  border-top-width: 2px;
+  border-top-color: rgba(235, 245, 255, .36);
 }
 
 /* Avoid unnecessary motion for people who request reduced motion. */
