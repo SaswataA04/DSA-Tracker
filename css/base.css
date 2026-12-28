@@ -128,3 +128,12 @@ button{cursor:pointer}
 .catalogue-view-option:hover{color:var(--text);background:#1a202b}
 .catalogue-view-option.is-active{background:#1b2920;border-color:#38533a;color:var(--accent)}
 @media(max-width:480px){.catalogue-view-switch{display:flex;width:100%}.catalogue-view-option{flex:1;padding-inline:8px;font-size:11px}}
+
+
+/* Bulk completion control for the currently selected problem group. */
+.problem-head-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bulk-complete-btn{border:1px solid rgba(120,170,255,.32);background:rgba(91,139,220,.12);color:#a9c9ff;border-radius:9px;padding:8px 12px;font:inherit;font-size:11px;font-weight:700;cursor:pointer;transition:background .18s,border-color .18s}
+.bulk-complete-btn:hover{background:rgba(91,139,220,.2);border-color:rgba(120,170,255,.55)}
+.bulk-complete-btn:focus-visible{outline:2px solid #8bb8ff;outline-offset:3px}
+.bulk-complete-btn[hidden]{display:none}
+@media(max-width:600px){.problem-head-actions{width:100%;justify-content:space-between}}
