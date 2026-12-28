@@ -26,6 +26,11 @@ function renderProblems() {
     ? (catalogueView === 'structure' ? 'Problems involving this data structure. A problem may appear in multiple structure groups.' : 'Practice problems mapped to this pattern.')
     : (catalogueView === 'structure' ? 'The full data-structure-wise catalogue. Select a structure to narrow the list.' : 'The full pattern-wise catalogue. Select a pattern to narrow the list.');
   $('problemCount').textContent = `${list.length} problems`;
+  const bulkButton = $('bulkCompleteBtn');
+  const allGroupProblemsDone = list.length > 0 && list.every(problem => completed.has(problem.id));
+  bulkButton.hidden = !selectedLabel || list.length === 0;
+  bulkButton.textContent = allGroupProblemsDone ? 'Mark all as undone' : 'Mark all as done';
+  bulkButton.setAttribute('aria-label', `${allGroupProblemsDone ? 'Mark all' : 'Mark all'} ${allGroupProblemsDone ? 'as undone' : 'as done'} in ${selectedLabel || 'this group'}`);
   $('problemBody').innerHTML = list.map(problem => `
     <tr>
       <td><input class="check" type="checkbox" ${completed.has(problem.id) ? 'checked' : ''} aria-label="Mark ${problem.name} complete" onchange="toggleProblem('${problem.id}')"></td>
@@ -65,6 +70,41 @@ function selectPattern(index) {
   renderPatterns();
   renderProblems();
   scrollToProblemResults();
+}
+
+function toggleAllVisibleProblems() {
+  const list = problems.filter(problem =>
+    catalogueView === 'structure'
+      ? (!selectedStructure || problem.dataStructures.includes(selectedStructure))
+      : (!selectedPattern || problem.pattern === selectedPattern)
+  );
+  if (!list.length) return;
+
+  const markAsDone = !list.every(problem => completed.has(problem.id));
+  for (const problem of list) {
+    const wasCompleted = completed.has(problem.id);
+    if (markAsDone && !wasCompleted) {
+      completed.add(problem.id);
+      recordProblemActivity(problem.id, true);
+    } else if (!markAsDone && wasCompleted) {
+      completed.delete(problem.id);
+      recordProblemActivity(problem.id, false);
+    }
+  }
+
+  save();
+  renderPatterns();
+  renderProblems();
+  renderDailyReview();
+  renderActivityHeatmap();
+  renderSavedProblems();
+  renderDailyChallenge();
+  if (window.renderLearningCockpit) window.renderLearningCockpit();
+  $('toast').textContent = markAsDone
+    ? `Marked ${list.length} problems as done`
+    : `Marked ${list.length} problems as undone`;
+  $('toast').classList.add('show');
+  setTimeout(() => $('toast').classList.remove('show'), 1300);
 }
 
 function toggleProblem(id) {
@@ -118,6 +158,7 @@ $('tabs').addEventListener('click', event => {
   });
   renderPatterns();
 });
+$('bulkCompleteBtn').onclick = toggleAllVisibleProblems;
 $('showProblemsBtn').onclick = scrollToProblemResults;
 $('continueBtn').onclick = () => {
   const nextProblem = problems.find(problem => !completed.has(problem.id));
